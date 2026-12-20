@@ -1,11 +1,8 @@
 using System.Text;
-using Azure.Identity;
-using Humanizer;
 using Labb_3_Anropa_Databas.Controllers;
 using Labb_3_Anropa_Databas.Data;
 using Labb_3_Anropa_Databas.Enums;
 using Labb_3_Anropa_Databas.Models;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
 namespace Labb_3_Anropa_Databas.Services;
 
@@ -21,8 +18,6 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     }
     private StaffViewState internalState = StaffViewState.Entry;
     private Staff newStaff = new();
-    private readonly IReadOnlyList<Position> currentPositions = [];
-
     private string entryPageInstructions = string.Join(Environment.NewLine,
         "1. Pick staff from positions.",
         "2. Show all staff.",
@@ -63,7 +58,8 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
 
         if (inputTL == "c")
         {
-            if (internalState == StaffViewState.CreateEmployee)
+            if (internalState == StaffViewState.CreateEmployee ||
+                internalState == StaffViewState.ConfirmAddEmployee)
                 ResetAddStaff();
 
             internalState = StaffViewState.Entry;
@@ -85,18 +81,18 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
                 ShowCreateEmployee(input);
                 break;
             case StaffViewState.ConfirmAddEmployee:
+                ConfirmCreateStaff(inputTL);
                 break;
         }
-        WriteQuit();
     }
 
     #region Display
     private void ShowAllStaff(string staff)
     {
         WriteText("Staff:", true);
-        WriteText("\n\n\n", false);
         WriteText(staff, false);
         WriteCancel();
+        WriteQuit();
         inputHandler.ListenForInput();
     }
     #endregion
@@ -143,47 +139,49 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
                 newStaff.FullName = input;
                 break;
             case 1:
-                if (int.TryParse(input, out int id))
+                if (!int.TryParse(input, out int id))
                 {
-
-                    if (currentPositions == null || currentPositions.Count == 0)
-                    {
-                        FetchAllCategories(OnAllCategoriesCacheIds);
-                    }
-
-                    if (categoryIDs.Contains(id))
-                    {
-                        newStaff.PositionsId = id;
-                    }
-                    else
-                    {
-                        WriteText($"Invalid number! {creationPrompts[1]}", true);
-                        WriteCancel();
-                        inputHandler.ListenForInput();
-                        return;
-                    }
-                }
-                else
-                {
-                    WriteText($"Invalid number! {creationPrompts[1]}", true);
-                    WriteCancel();
-                    inputHandler.ListenForInput();
+                    ShowInvalidPosition();
                     return;
                 }
+
+                if (categoryIDs.Count == 0)
+                {
+                    FetchAllCategories(OnAllCategoriesCacheIds);
+                }
+
+                if (!categoryIDs.Contains(id))
+                {
+                    ShowInvalidPosition();
+                    return;
+                }
+
+                newStaff.PositionsId = id;
                 break;
         }
 
+        createStep++;
+
         if (createStep < creationPrompts.Length)
         {
-            ++createStep;
-            WriteText(creationPrompts[createStep], false);
+            WriteText(creationPrompts[createStep], true);
             WriteCancel();
+            WriteQuit();
         }
         else
         {
-            ConfirmCreateStaff(input);
+            internalState = StaffViewState.ConfirmAddEmployee;
+            ShowStaffConfirmation();
         }
 
+        inputHandler.ListenForInput();
+    }
+
+    private void ShowInvalidPosition()
+    {
+        WriteText($"Invalid number! {creationPrompts[1]}", true);
+        WriteCancel();
+        WriteQuit();
         inputHandler.ListenForInput();
     }
     #endregion
@@ -194,6 +192,8 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
         internalState = StaffViewState.SelectCategory;
         WriteText(instructionPrompts[0], true);
         WriteText(positions, false);
+        WriteCancel();
+        WriteQuit();
         inputHandler.ListenForInput();
     }
 
@@ -216,23 +216,41 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
         if (input == "y")
         {
             SaveStaffToDB();
+            ResetAddStaff();
+            WriteQuit();
+            inputHandler.ListenForInput();
         }
         else if (input == "n")
         {
+            ResetAddStaff();
+            internalState = StaffViewState.Entry;
             ShowEntry();
-            WriteText("Failed to add staff", false);
             WriteQuit();
             inputHandler.ListenForInput();
-            return;
         }
+        else
+        {
+            ShowStaffConfirmation();
+            inputHandler.ListenForInput();
+        }
+    }
 
-        ResetAddStaff();
+    private void ShowStaffConfirmation()
+    {
+        string summary = string.Join(Environment.NewLine,
+            $"Full Name: {newStaff.FullName}",
+            $"Position ID: {newStaff.PositionsId}",
+            "",
+            "Save Employee? (y/n)");
+
+        WriteText(summary, true);
     }
     #endregion
 
     #region DB Calls
     private void FetchAllCategories(Action<ReadResult<Position>> receiver)
     {
+        WriteText("Loading positions...", true);
         var query = QueryBuilder.QueryAllPositions();
         OnStateDataUpdate?.Invoke(new ReadRequest<Position>
         {
@@ -242,6 +260,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     }
     private void FetchAllEmployeesOnPosition(int positionID)
     {
+        WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryStaffOnPosition(positionID);
         OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
         {
@@ -252,6 +271,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
 
     private void FetchAllEmployees()
     {
+        WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryAllStaff();
         OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
         {
@@ -287,6 +307,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
         }
         else
         {
+            internalState = StaffViewState.Entry;
             ShowEntry();
             WriteText("Could not fetch positions due to error", false);
             WriteQuit();
@@ -309,13 +330,14 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
             var sb = new StringBuilder();
             foreach (var s in staffresult.ResultList)
             {
-                sb.AppendLine($"Name {s.FullName}, position ID {s.Id}");
+                sb.AppendLine($"Name {s.FullName}, position ID {s.PositionsId}");
             }
             string staff = sb.ToString();
             ShowAllStaff(staff);
         }
         else
         {
+            internalState = StaffViewState.Entry;
             ShowEntry();
             WriteText("Could not fetch employees due to error.", false);
             WriteQuit();

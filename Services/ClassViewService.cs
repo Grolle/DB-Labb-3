@@ -73,16 +73,15 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
                 EntryInput(inputTL);
                 break;
             case ClassViewState.ChooseClass:
-                CheckClassIdEligibility(input);
+                CheckClassIdEligibility(inputTL);
                 break;
             case ClassViewState.SortByName:
-                SortByNameInput(input);
+                SortByNameInput(inputTL);
                 break;
             case ClassViewState.SortByDesc:
-                SortByDescInput(input);
+                SortByDescInput(inputTL);
                 break;
         }
-        WriteQuit();
     }
 
     #region Entry
@@ -114,31 +113,33 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     #region User Choise
     private void ShowChooseClass(bool showListOfClass)
     {
+        internalState = ClassViewState.ChooseClass;
         WriteText(prompts[0], true);
         if (showListOfClass && !string.IsNullOrEmpty(classes))
         {
-            WriteText("\n\n\n\n", false);
             WriteText(classes, false);
         }
-        inputHandler.ListenForInput();
-        internalState = ClassViewState.ChooseClass;
         WriteCancel();
+        WriteQuit();
+        inputHandler.ListenForInput();
     }
 
     private void ShowSortByName()
     {
-        WriteText(prompts[1], true);
-        inputHandler.ListenForInput();
         internalState = ClassViewState.SortByName;
+        WriteText(prompts[1], true);
         WriteCancel();
+        WriteQuit();
+        inputHandler.ListenForInput();
     }
 
     private void ShowSortDesc()
     {
-        WriteText(prompts[2], true);
-        inputHandler.ListenForInput();
         internalState = ClassViewState.SortByDesc;
+        WriteText(prompts[2], true);
         WriteCancel();
+        WriteQuit();
+        inputHandler.ListenForInput();
     }
 
     #endregion
@@ -149,6 +150,7 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
         if (int.TryParse(input, out int id))
         {
             classID = id;
+            WriteText("Loading class...", true);
             var classOnIDQuery = QueryBuilder.QueryClassOnID(id);
             OnStateDataUpdate?.Invoke(new ReadRequest<Class>
             {
@@ -199,6 +201,7 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     #region Fetch DB Data
     private void FetchAllClasses()
     {
+        WriteText("Loading classes...", true);
         var queryFunc = QueryBuilder.QueryClassesOrdered();
         OnStateDataUpdate?.Invoke(new ReadRequest<Class>
         {
@@ -208,6 +211,7 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     }
     private void FetchStudents()
     {
+        WriteText("Loading students...", true);
         var query = QueryBuilder.QueryStudentsByClassOrderByName(classID, sortByDesc, sortFirstName);
         OnStateDataUpdate?.Invoke(new ReadRequest<Student>
         {
@@ -233,8 +237,10 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
         }
         else
         {
+            internalState = ClassViewState.Entry;
             ShowEntry();
-            WriteText("Failed to retrieve students", false);
+            WriteText("No students found in this class.", false);
+            WriteQuit();
             inputHandler.ListenForInput();
         }
     }
@@ -243,8 +249,10 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     {
         if (allClasses.StatusCode == StatusCode.Failed)
         {
+            internalState = ClassViewState.Entry;
             ShowEntry();
             WriteText("Failed to retrieve classes", false);
+            WriteQuit();
             inputHandler.ListenForInput();
             return;
         }

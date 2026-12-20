@@ -96,7 +96,8 @@ public class StudentViewService(InputHandler inputHandler) : ViewService(inputHa
                 break;
         }
 
-        WriteQuit();
+        if (internalState != StudentViewState.ConfirmAddStudent)
+            WriteQuit();
         inputHandler.ListenForInput();
     }
 
@@ -113,7 +114,6 @@ public class StudentViewService(InputHandler inputHandler) : ViewService(inputHa
             internalState = StudentViewState.SortOnName;
             WriteText(orderByInstructions, true);
             WriteCancel();
-            WriteQuit();
             inputHandler.ListenForInput();
         }
         else if (input == "2")
@@ -121,13 +121,11 @@ public class StudentViewService(InputHandler inputHandler) : ViewService(inputHa
             internalState = StudentViewState.AddStudent;
             WriteText(creationPrompts[0], true);
             WriteCancel();
-            WriteQuit();
             inputHandler.ListenForInput();
         }
         else
         {
             ShowEntry();
-            WriteQuit();
             inputHandler.ListenForInput();
         }
     }
@@ -197,7 +195,6 @@ public class StudentViewService(InputHandler inputHandler) : ViewService(inputHa
         }
 
         WriteCancel();
-        WriteQuit();
     }
     #endregion
 
@@ -294,7 +291,6 @@ public class StudentViewService(InputHandler inputHandler) : ViewService(inputHa
             "Save Student? (y/n)");
 
         WriteText(summary, true);
-        WriteCancel();
     }
 
     #endregion'

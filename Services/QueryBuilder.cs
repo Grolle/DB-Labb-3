@@ -31,18 +31,17 @@ public class QueryBuilder
     public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryStudentsByClassOrderByName(int classID, bool desc, bool orderByFirstName)
     {
         Expression<Func<Student, string>> name = n => orderByFirstName ? n.FirstName : n.LastName;
-
         //neat way of packaging the return to use ternary operators and make it readable, thanks to codex.
         return q =>
         {
-            var filtered = q.Where(s => s.Class != null).Where(s => s.Class!.Id == classID);
+            var filtered = q.Where(s => s.Class != null).Where(s => s.ClassId == classID);
             return desc ? filtered.OrderByDescending(name) : filtered.OrderBy(name);
         };
     }
 
     public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffOnPosition(int positionID)
     {
-        return q => q.Where(s => s.Positions.Id == positionID);
+        return q => q.Where(s => s.PositionsId == positionID);
     }
 
     public static Func<IQueryable<Position>, IQueryable<Position>> QueryAllPositions() => p => p;
