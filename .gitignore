@@ -1,0 +1,26 @@
+@"
+# Byggmappar och kompilerade filer
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio & VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+
+# Testresultat och loggar
+TestResults/
+*.log
+
+# Känsliga inställningar och hemligheter
+appsettings.Development.json
+*.env
+"@ | Out-File -FilePath .gitignore -Encoding utf8
