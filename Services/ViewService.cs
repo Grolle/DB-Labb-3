@@ -10,6 +10,7 @@ public abstract class ViewService(InputHandler inputHandler) : IDisposable
     public Action<ApplicationViewData>? OnViewDataUpdate { get; set; }
     public Action<ApplicationDbRequest>? OnStateDataUpdate { get; set; }
     public Action<ApplicationView>? OnNewView { get; set; }
+    public Action? OnExit{ get; set; }
     protected InputHandler inputHandler = inputHandler;
 
     private readonly string cancel = "Press 'C' to go back to Class Page Options";

@@ -1,5 +1,4 @@
 ﻿using Labb_3_Anropa_Databas.Controllers;
-using Labb_3_Anropa_Databas.Data;
 
 namespace Labb_3_Anropa_Databas
 {
@@ -7,8 +6,7 @@ namespace Labb_3_Anropa_Databas
     {
         static void Main(string[] args)
         {
-            using var dbcontext = new SchoolDBContext();
-            ApplicationController controller = new(dbcontext);
+            ApplicationController controller = new();
             controller.Run();
         }
     }

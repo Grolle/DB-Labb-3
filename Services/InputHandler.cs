@@ -20,7 +20,11 @@ public class InputHandler : IDisposable
         }
         DisposeToken();
         cts = new();
-        _ = Task.Run(() => Listen(cts.Token));
+        var token = cts.Token;
+        new Thread(() => Listen(token))//behövde köra en foreground thread på denna så programmet inte avslutas direkt när det startas innan användaren hinner ge input.
+        {
+            IsBackground = false
+        }.Start();
     }
 
     private void Listen(CancellationToken token)
@@ -31,7 +35,7 @@ public class InputHandler : IDisposable
         {
             listening = false;
         }
-        
+
         if (token.IsCancellationRequested)
             return;
 

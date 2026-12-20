@@ -6,7 +6,7 @@ using Labb_3_Anropa_Databas.View;
 
 namespace Labb_3_Anropa_Databas.Controllers;
 
-public class ApplicationController(SchoolDBContext dbContext)
+public class ApplicationController
 {
     private AppView currentView;
     private ViewService? currentViewService;
@@ -23,6 +23,7 @@ public class ApplicationController(SchoolDBContext dbContext)
     
     private void ApplicationDbCall(ApplicationDbRequest dbRequest)
     {
+        using var dbContext = new SchoolDBContext();
         var result = dbRequest.Exectute(dbContext);
         dbRequest.OnDbResult.Invoke(result);
     }
@@ -33,6 +34,11 @@ public class ApplicationController(SchoolDBContext dbContext)
             currentView.Clear();
 
         currentView.Draw(avd.ViewText);
+    }
+
+    private void ExitApplication()
+    {
+        Environment.Exit(0);
     }
 
     private void LoadNewView(ApplicationView appView)
@@ -46,6 +52,7 @@ public class ApplicationController(SchoolDBContext dbContext)
         currentViewService.OnNewView += ApplicationNewView;
         currentViewService.OnStateDataUpdate += ApplicationDbCall;
         currentViewService.OnViewDataUpdate += ApplicationViewCall;
+        currentViewService.OnExit += ExitApplication;
         currentViewService.Start();
     }
         

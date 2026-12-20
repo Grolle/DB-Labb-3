@@ -7,7 +7,7 @@ public class StartViewService(InputHandler inputHandler) : ViewService(inputHand
 {
     public override void Init()
     {
-        throw new NotImplementedException();
+        inputHandler.ListenForInput();
     }
 
     protected override void OnViewInput(string input)
@@ -27,6 +27,9 @@ public class StartViewService(InputHandler inputHandler) : ViewService(inputHand
                     break;
                 case 4:
                     OnNewView?.Invoke(ApplicationView.Courses);
+                    break;
+                case 5:
+                    OnExit?.Invoke();
                     break;
                 default:
                     WrongInput();

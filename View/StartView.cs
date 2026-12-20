@@ -8,10 +8,12 @@ public class StartView : AppView
         "1. Show Student Page",
         "2. Show Staff Page",
         "3. Show Class Page",
-        "4. Show Courses Page <not yet implemented!>");
+        "4. Show Courses Page <not yet implemented!>",
+        "5. Exit Application");
 
     public override void Start()
     {
+        Console.Clear();
         Draw(pageHeader);
         Draw(instructions);
     }
