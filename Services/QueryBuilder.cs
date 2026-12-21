@@ -48,8 +48,4 @@ public class QueryBuilder
 
     public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryAllStaff() => s => s;
 
-    public Func<IQueryable<Staff>, IQueryable<Staff>> QueryAllStaffOnPositionID(int positionID)
-    {
-        return s => s.Where(x => x.PositionsId == positionID);
-    }
 }
