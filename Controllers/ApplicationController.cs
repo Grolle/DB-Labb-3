@@ -8,7 +8,7 @@ namespace Labb_3_Anropa_Databas.Controllers;
 
 public class ApplicationController
 {
-    private AppView currentView;
+    private AppView? currentView;
     private ViewService? currentViewService;
 
     public void Run()
@@ -20,12 +20,22 @@ public class ApplicationController
     {
         LoadNewView(newView);
     }
-    
+
     private void ApplicationDbCall(ApplicationDbRequest dbRequest)
     {
         using var dbContext = new SchoolDBContext();
         var result = dbRequest.Exectute(dbContext);
         dbRequest.OnDbResult.Invoke(result);
+    }
+
+    private void ApplicationBackendCall_Write(ApplicationSaveData appSaveData)
+    {
+        
+    }
+    
+    private void ApplicationBackendCall_Read()
+    {
+        
     }
 
     private void ApplicationViewCall(ApplicationViewData avd)

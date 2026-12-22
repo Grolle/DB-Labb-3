@@ -248,13 +248,13 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     #endregion
 
     #region DB Calls
-    private void FetchAllCategories(Action<ReadResult<Position>> receiver)
+    private void FetchAllCategories(Action<DbReadResult<Position>> receiver)
     {
         WriteText("Loading positions...", true);
         var query = QueryBuilder.QueryAllPositions();
-        OnStateDataUpdate?.Invoke(new ReadRequest<Position>
+        OnStateDataUpdate?.Invoke(new DbDbReadRequest<Position>
         {
-            OnDbResult = p => receiver((ReadResult<Position>)p),
+            OnDbResult = p => receiver((DbReadResult<Position>)p),
             QueryFunc = query,
         });
     }
@@ -262,9 +262,9 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     {
         WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryStaffOnPosition(positionID);
-        OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
+        OnStateDataUpdate?.Invoke(new DbDbReadRequest<Staff>
         {
-            OnDbResult = s => OnStaff((ReadResult<Staff>)s),
+            OnDbResult = s => OnStaff((DbReadResult<Staff>)s),
             QueryFunc = query,
         });
     }
@@ -273,17 +273,17 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     {
         WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryAllStaff();
-        OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
+        OnStateDataUpdate?.Invoke(new DbDbReadRequest<Staff>
         {
-            OnDbResult = s => OnStaff((ReadResult<Staff>)s),
+            OnDbResult = s => OnStaff((DbReadResult<Staff>)s),
             QueryFunc = query,
         });
     }
     private void SaveStaffToDB()
     {
-        OnStateDataUpdate?.Invoke(new WriteRequest<Staff>
+        OnStateDataUpdate?.Invoke(new DbWriteRequest<Staff>
         {
-            OnDbResult = w => StaffAdded((WriteResult)w),
+            OnDbResult = w => StaffAdded((DbWriteResult)w),
             Data = newStaff,
             InteractionType = DBInteractionType.Create,
         });
@@ -291,7 +291,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
     #endregion
 
     #region DB Returns
-    private void OnAllCategories(ReadResult<Position> positionsResult)
+    private void OnAllCategories(DbReadResult<Position> positionsResult)
     {
         if (positionsResult.StatusCode == StatusCode.Success)
         {
@@ -314,7 +314,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
             inputHandler.ListenForInput();
         }
     }
-    private void OnAllCategoriesCacheIds(ReadResult<Position> positionsResult)
+    private void OnAllCategoriesCacheIds(DbReadResult<Position> positionsResult)
     {
         if (positionsResult.StatusCode == StatusCode.Success)
         {
@@ -323,7 +323,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
                 categoryIDs.Add(p.Id);
         }
     }
-    private void OnStaff(ReadResult<Staff> staffresult)
+    private void OnStaff(DbReadResult<Staff> staffresult)
     {
         if (staffresult.StatusCode == StatusCode.Success)
         {
@@ -344,7 +344,7 @@ public class StaffViewService(InputHandler inputHandler) : ViewService(inputHand
             inputHandler.ListenForInput();
         }
     }
-    private void StaffAdded(WriteResult writeResult)
+    private void StaffAdded(DbWriteResult writeResult)
     {
         internalState = StaffViewState.Entry;
 

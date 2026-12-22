@@ -152,9 +152,9 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
             classID = id;
             WriteText("Loading class...", true);
             var classOnIDQuery = QueryBuilder.QueryClassOnID(id);
-            OnStateDataUpdate?.Invoke(new ReadRequest<Class>
+            OnStateDataUpdate?.Invoke(new DbDbReadRequest<Class>
             {
-                OnDbResult = req => ClassRetrievedOnID((ReadResult<Class>)req),
+                OnDbResult = req => ClassRetrievedOnID((DbReadResult<Class>)req),
                 QueryFunc = classOnIDQuery
             });
         }
@@ -203,9 +203,9 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     {
         WriteText("Loading classes...", true);
         var queryFunc = QueryBuilder.QueryClassesOrdered();
-        OnStateDataUpdate?.Invoke(new ReadRequest<Class>
+        OnStateDataUpdate?.Invoke(new DbDbReadRequest<Class>
         {
-            OnDbResult = qr => AllClasses((ReadResult<Class>)qr),
+            OnDbResult = qr => AllClasses((DbReadResult<Class>)qr),
             QueryFunc = queryFunc,
         });
     }
@@ -213,16 +213,16 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
     {
         WriteText("Loading students...", true);
         var query = QueryBuilder.QueryStudentsByClassOrderByName(classID, sortByDesc, sortFirstName);
-        OnStateDataUpdate?.Invoke(new ReadRequest<Student>
+        OnStateDataUpdate?.Invoke(new DbDbReadRequest<Student>
         {
-            OnDbResult = s => Students((ReadResult<Student>)s),
+            OnDbResult = s => Students((DbReadResult<Student>)s),
             QueryFunc = query
         });
     }
     #endregion
 
     #region DB callback
-    private void Students(ReadResult<Student> studentResult)
+    private void Students(DbReadResult<Student> studentResult)
     {
         if (studentResult.StatusCode == StatusCode.Success)
         {
@@ -245,7 +245,7 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
         }
     }
 
-    private void AllClasses(ReadResult<Class> allClasses)
+    private void AllClasses(DbReadResult<Class> allClasses)
     {
         if (allClasses.StatusCode == StatusCode.Failed)
         {
@@ -268,7 +268,7 @@ public class ClassViewService(InputHandler inputHandler) : ViewService(inputHand
         ShowChooseClass(true);
     }
 
-    private void ClassRetrievedOnID(ReadResult<Class> readRequest)
+    private void ClassRetrievedOnID(DbReadResult<Class> readRequest)
     {
         if (readRequest.StatusCode == StatusCode.Success)
         {

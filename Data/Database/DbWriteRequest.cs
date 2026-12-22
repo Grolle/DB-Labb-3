@@ -2,7 +2,7 @@ using Labb_3_Anropa_Databas.Enums;
 
 namespace Labb_3_Anropa_Databas.Data;
 
-public class WriteRequest<T> : ApplicationDbRequest where T : class
+public class DbWriteRequest<T> : ApplicationDbRequest where T : class
 {
     public required T Data { get; init; }
     public required DBInteractionType InteractionType { get; init; }
@@ -27,6 +27,6 @@ public class WriteRequest<T> : ApplicationDbRequest where T : class
 
         var AffectedRows = context.SaveChanges();
 
-        return new WriteResult(AffectedRows > 0 ? StatusCode.Success : StatusCode.Failed, AffectedRows);
+        return new DbWriteResult(AffectedRows > 0 ? StatusCode.Success : StatusCode.Failed, AffectedRows);
     }
 }

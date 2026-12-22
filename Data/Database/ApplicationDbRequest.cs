@@ -8,6 +8,6 @@ public class ApplicationDbRequest
     public required Action<QueryResult> OnDbResult { get; set; }
     public virtual QueryResult Exectute(SchoolDBContext context)
     {
-        return new WriteResult(StatusCode.Failed, 0);
+        return new DbWriteResult(StatusCode.Failed, 0);
     }
 }

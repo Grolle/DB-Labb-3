@@ -2,6 +2,7 @@ using Labb_3_Anropa_Databas.Controllers;
 using Labb_3_Anropa_Databas.Data;
 using Labb_3_Anropa_Databas.DTO;
 using Labb_3_Anropa_Databas.Enums;
+using Labb_3_Anropa_Databas.View;
 
 namespace Labb_3_Anropa_Databas.Services;
 
@@ -21,6 +22,9 @@ public abstract class ViewService(InputHandler inputHandler) : IDisposable
         InputStartListener();
         Init();
     }
+
+    //used to subscribe to view events
+    public abstract void AttachAppView(AppView appView);
 
     public abstract void Init();
 

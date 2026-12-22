@@ -1,10 +1,11 @@
 using System;
+using System.IO.Compression;
 using Labb_3_Anropa_Databas.Enums;
 using Labb_3_Anropa_Databas.Models;
 
 namespace Labb_3_Anropa_Databas.View;
 
-public abstract class AppView
+public abstract class AppView : IDisposable
 {
 
     public AppView()
@@ -12,10 +13,21 @@ public abstract class AppView
         Start();
     }
 
+    public abstract void Awake();
+
     public abstract void Start();
-    public abstract void Draw(string page);
+    public virtual void Draw(string content)
+    {
+        Console.WriteLine(content);
+    }
+
+    protected virtual void WriteToDB() => Console.WriteLine("Writing to database..");
+    protected virtual void ReadFromDB() => Console.WriteLine("Reading from databse..");
 
     public abstract void Clear();
+
+    public virtual void WriteQuit() => Draw("Press Q to quit to main menu.");
+    public virtual void WriteCancel() => Draw("Press C to cancel operation.");
 
     public static AppView GenerateAppView(ApplicationView view)
     {
@@ -28,4 +40,6 @@ public abstract class AppView
             _ => throw new NotSupportedException($"{view} is not an AppView")
         };
     }
+
+    public abstract void Dispose();
 }
