@@ -35,6 +35,12 @@ public class StudentView : AppView
         studentStartPage.UserMenuChoice += StartPageMenuOption;
         #endregion
 
+        #region student page
+        studentsPage = new();
+        studentsPage.OnWriteCancel += WriteCancel;
+        studentsPage.OnFetchStudents += FetchStudents;
+        #endregion
+
         #region create page
         createStudentPage = new();
         createStudentPage.OnWriteCancel += WriteCancel;
@@ -43,7 +49,7 @@ public class StudentView : AppView
         createStudentPage.SaveStudent += SaveStudent;
         #endregion
 
-        studentsPage = new();
+        
     }
 
     public override void Start()
@@ -75,12 +81,12 @@ public class StudentView : AppView
     #region Create page callbacks
     private void CheckClassID(int id)
     {
-
+        
     }
 
     private void CreationPageCancel()
     {
-
+        
     }
 
     private void SaveStudent(StudentSaveData student)
@@ -89,6 +95,13 @@ public class StudentView : AppView
         Console.Clear();
         WriteToDB();
         OnAddStudent?.Invoke(student);
+    }
+    #endregion
+
+    #region Student page callbacks
+    private void FetchStudents(StudentSorting studentSorting)
+    {
+        
     }
     #endregion
 
@@ -108,10 +121,7 @@ public class StudentView : AppView
 
     public void OnClassIdExist(bool exist)
     {
-        if (exist)
-
-        else
-
+        createStudentPage!.ClassIdIsValid(exist);
     }
     #endregion
 
