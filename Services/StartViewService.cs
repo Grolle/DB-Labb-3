@@ -47,7 +47,5 @@ public class StartViewService(InputHandler inputHandler) : ViewService(inputHand
 
     private void WrongInput() => OnViewDataUpdate?.Invoke(new ApplicationViewData
     {
-        ViewText = "Please, for the love of god type in correct value.",
-        ClearOnDraw = true,
     });
 }
