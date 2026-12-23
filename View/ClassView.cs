@@ -12,15 +12,14 @@ public class ClassView : AppView
         Draw(pageHeader);
     }
 
-    public override void Draw(string page)
+        public override void Awake()
     {
-        Console.WriteLine(page);
+        throw new NotImplementedException();
     }
 
-    public override void Clear()
-    {
-        Console.Clear();
-        Draw(pageHeader);
-    }
 
+    public override void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }

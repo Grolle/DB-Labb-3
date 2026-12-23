@@ -1,18 +1,11 @@
 using System.Text;
 using Labb_3_Anropa_Databas.DTO;
+using Labb_3_Anropa_Databas.Enums;
 
 namespace Labb_3_Anropa_Databas.View;
 
 public class StudentViewPage
 {
-    public enum StudentSorting
-    {
-        FirstName_Asc,
-        FirstName_Desc,
-        LastName_Asc,
-        LastName_Desc
-    }
-
     private enum StudentViewState
     {
         Sorting,
@@ -23,7 +16,7 @@ public class StudentViewPage
     #region Events
     public Action? OnWriteCancel;
     public Action? OnCancel;
-    public Action<StudentSorting>? OnFetchStudents;
+    public Action<EntitySorting>? OnFetchStudents;
     #endregion
     
     private StudentViewState currentViewState;
@@ -100,7 +93,7 @@ public class StudentViewPage
         }
     }
 
-    private string UserInput()
+    private static string UserInput()
     {
         string userInput = Console.ReadLine() ?? "";
 
@@ -167,8 +160,8 @@ public class StudentViewPage
         Console.Clear();
         Console.WriteLine("Student Detailed View");
         sb.AppendLine($"Student First Name : {student.FirstName}");
-        sb.AppendLine($"Student First Name : {student.FirstName}");
-        sb.AppendLine($"Student First Name : {student.FirstName}");
+        sb.AppendLine($"Student Last Name : {student.LastName}");
+        sb.AppendLine($"Student Class : {student.ClassName}");
         if (student.RegisteredCourses != null)
         {
             sb.AppendLine("Registered Courses : ");
@@ -224,16 +217,16 @@ public class StudentViewPage
 
     private void RequestStudents()
     {
-        StudentSorting sorting;
+        EntitySorting sorting;
 
         if (sortOnFirstName && orderByDesc)
-            sorting = StudentSorting.FirstName_Desc;
+            sorting = EntitySorting.FirstName_Desc;
         else if (!sortOnFirstName && orderByDesc)
-            sorting = StudentSorting.LastName_Desc;
+            sorting = EntitySorting.LastName_Desc;
         else if (sortOnFirstName && !orderByDesc)
-            sorting = StudentSorting.FirstName_Asc;
+            sorting = EntitySorting.FirstName_Asc;
         else
-            sorting = StudentSorting.LastName_Asc;
+            sorting = EntitySorting.LastName_Asc;
 
         OnFetchStudents?.Invoke(sorting);
     }

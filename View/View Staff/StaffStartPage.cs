@@ -1,31 +1,33 @@
 using System;
-using System.ClientModel.Primitives;
-using Labb_3_Anropa_Databas.Controllers;
 
-namespace Labb_3_Anropa_Databas.View.Student;
+namespace Labb_3_Anropa_Databas.View.View_Staff;
 
-public class StudentStartPage
+public class StaffStartPage
 {
 
     public Action<string>? UserMenuChoice;
     public Action? OnWriteQuit;
-    private readonly string entryPageInstructions = string.Join(Environment.NewLine,
-    "Menu Options",
-    "1. Show Students",
-    "2. Add Student");
 
-    public void DrawPage()
+    private string pageInstructions = string.Join(Environment.NewLine,
+        "1. Show all staff.",
+        "2. Show staff by department.",
+        "3. Filter staff by occupation.",
+        "4. Create new staff profile."
+    );
+
+    public void Start()
     {
         string answer;
+
         while (true)
         {
-            Console.WriteLine(entryPageInstructions);
+            Console.WriteLine(pageInstructions);
             OnWriteQuit?.Invoke();
 
             answer = Console.ReadLine() ?? "";
 
             Console.Clear();
-            
+
             var validAnswer = Validate(answer);
 
             if (validAnswer)
@@ -37,6 +39,6 @@ public class StudentStartPage
 
     private static bool Validate(string input)
     {
-        return input == "1"|| input == "2";
+        return input == "1" || input == "2" || input == "3" || input == "4";
     }
 }

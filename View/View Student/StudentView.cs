@@ -9,16 +9,21 @@ namespace Labb_3_Anropa_Databas.View;
 
 public class StudentView : AppView
 {
-    private enum PageViewData
+    private enum PageViewState
     {
         StudentData,
-        SaveStudentConfirmation
+        SaveStudentConfirmation,
+        ConfirmClassID,
     }
+
     private readonly string pageHeader = "This is the student page maddafakka";
+
+    #region Events
     public Action<int>? OnFetchStudentOnId;
-    public Action<StudentSorting>? OnFetchAllStudents;
+    public Action<EntitySorting>? OnFetchAllStudents;
     public Action<StudentSaveData>? OnAddStudent;
     public Action<int, Action<bool>>? OnCheckClassID;
+    #endregion
 
     #region Pages
     private StudentStartPage? studentStartPage;
@@ -26,7 +31,8 @@ public class StudentView : AppView
     private StudentViewPage? studentsPage;
     #endregion
 
-    private PageViewData currentViewDataState;
+    private PageViewState currentViewDataState;
+
     public override void Awake()
     {
         #region start page
@@ -44,33 +50,28 @@ public class StudentView : AppView
         #region create page
         createStudentPage = new();
         createStudentPage.OnWriteCancel += WriteCancel;
-        createStudentPage.OnCancel += CreationPageCancel;
+        createStudentPage.OnCancel += PageCancel;
         createStudentPage.CheckClassId += CheckClassID;
         createStudentPage.SaveStudent += SaveStudent;
         #endregion
-
-        
     }
 
     public override void Start()
-    {
-        Draw(pageHeader);
-    }
-
-    public override void Clear()
     {
         Console.Clear();
         Draw(pageHeader);
     }
 
     #region Start page callbacks
-    private static void StartPageMenuOption(string menuOption)
+    private void StartPageMenuOption(string menuOption)
     {
         switch (menuOption)
         {
             case "1":
+                studentsPage?.Start();
                 break;
             case "2":
+                createStudentPage?.Start();
                 break;
             default:
                 throw new FormatException("We do not support more than two menu options over here!");
@@ -81,17 +82,18 @@ public class StudentView : AppView
     #region Create page callbacks
     private void CheckClassID(int id)
     {
-
+        currentViewDataState = PageViewState.ConfirmClassID;
+        OnCheckClassID?.Invoke(id, ConfirmClassID);
     }
 
-    private void CreationPageCancel()
+    private void PageCancel()
     {
-        
+        Start();
     }
 
     private void SaveStudent(StudentSaveData student)
     {
-        currentViewDataState = PageViewData.SaveStudentConfirmation;
+        currentViewDataState = PageViewState.SaveStudentConfirmation;
         Console.Clear();
         WriteToDB();
         OnAddStudent?.Invoke(student);
@@ -99,9 +101,17 @@ public class StudentView : AppView
     #endregion
 
     #region Student page callbacks
-    private void FetchStudents(StudentSorting studentSorting)
+    private void ConfirmClassID(bool confirm)
     {
-        
+        createStudentPage?.ClassIdIsValid(confirm);
+    }
+
+    private void FetchStudents(EntitySorting studentSorting)
+    {
+        currentViewDataState = PageViewState.StudentData;
+        Console.Clear();
+        WriteToDB();
+        OnFetchAllStudents?.Invoke(studentSorting);
     }
     #endregion
 
@@ -110,9 +120,11 @@ public class StudentView : AppView
     {
         switch (currentViewDataState)
         {
-            case PageViewData.SaveStudentConfirmation:
+            case PageViewState.SaveStudentConfirmation:
+                createStudentPage?.StudentAdded(applicationViewData.StatusCode == StatusCode.Success);
                 break;
-            case PageViewData.StudentData:
+            case PageViewState.StudentData:
+                studentsPage?.DisplayStudents((StudentClassViewData)applicationViewData);
                 break;
             default:
                 throw new NotSupportedException($"{currentViewDataState} currently not supported, please update.");
@@ -125,9 +137,24 @@ public class StudentView : AppView
     }
     #endregion
 
+    //clear out the events
     public override void Dispose()
     {
+        studentStartPage?.OnWriteQuit -= WriteQuit;
         studentStartPage?.UserMenuChoice -= StartPageMenuOption;
+
+        studentsPage?.OnWriteCancel -= WriteCancel;
+        studentsPage?.OnFetchStudents -= FetchStudents;
+
+        createStudentPage?.OnWriteCancel -= WriteCancel;
+        createStudentPage?.OnCancel -= PageCancel;
+        createStudentPage?.CheckClassId -= CheckClassID;
+        createStudentPage?.SaveStudent -= SaveStudent;
+
+        OnFetchStudentOnId = null;
+        OnFetchAllStudents = null;
+        OnAddStudent = null;
+        OnCheckClassID = null;
     }
 
 }

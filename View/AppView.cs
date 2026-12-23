@@ -23,9 +23,6 @@ public abstract class AppView : IDisposable
 
     protected virtual void WriteToDB() => Console.WriteLine("Writing to database..");
     protected virtual void ReadFromDB() => Console.WriteLine("Reading from databse..");
-
-    public abstract void Clear();
-
     public virtual void WriteQuit() => Draw("Press Q to quit to main menu.");
     public virtual void WriteCancel() => Draw("Press C to cancel operation.");
 

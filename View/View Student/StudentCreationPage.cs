@@ -60,7 +60,7 @@ public class StudentCreationPage
             case 0:
             case 1:
 
-                validated = ValidateStudentName(input);
+                validated = ValidateName(input);
 
                 if (!validated)
                 {
@@ -114,11 +114,11 @@ public class StudentCreationPage
         }
         else
             ShowConfirmation();
-        
+
     }
 
     #region Validators
-    private bool ValidateStudentName(string name)
+    private bool ValidateName(string name)
     {
         if (string.IsNullOrEmpty(name)) return false;
         return !int.TryParse(name, out int val);
@@ -127,7 +127,7 @@ public class StudentCreationPage
     {
         string onlyNum = Regex.Replace(id, @"[^0-9]", "");
         string noNum = Regex.Replace(id, @"[0-9]", "");
-        
+
         if (onlyNum.Length == 10 || onlyNum.Length == 12)
         {
             if (noNum.Length == 1 && noNum == "-")
@@ -185,14 +185,16 @@ public class StudentCreationPage
                 IdentityNumber = student!.IdentityNr,
                 ClassID = student!.ClassID,
             };
-            
+
             SaveStudent?.Invoke(svd);
         }
         else if (input == "n")
         {
             OnCancel?.Invoke();
         }
-        else
-            ShowConfirmation();        
+        {
+            Console.Clear();
+            ShowConfirmation();
+        }
     }
 }
