@@ -10,6 +10,7 @@ public record StudentClassViewData : ApplicationViewData
 
 public record StudentClassData
 {
+    public required int StudentID{ get; init; }
     public required string FirstName { get; init; }
     public required string LastName { get; init; }
     public IReadOnlyList<StudentCourseData>? RegisteredCourses { get; init; }

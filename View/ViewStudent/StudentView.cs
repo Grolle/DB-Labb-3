@@ -3,7 +3,7 @@ using Labb_3_Anropa_Databas.DTO.Student_Data;
 using Labb_3_Anropa_Databas.Enums;
 using Labb_3_Anropa_Databas.View.Student;
 using Labb_3_Anropa_Databas.View.ViewStudent;
-using static Labb_3_Anropa_Databas.View.StudentPage;
+using static Labb_3_Anropa_Databas.View.StudentViewPage;
 
 namespace Labb_3_Anropa_Databas.View;
 
@@ -23,7 +23,7 @@ public class StudentView : AppView
     #region Pages
     private StudentStartPage? studentStartPage;
     private StudentCreationPage? createStudentPage;
-    private StudentPage? studentsPage;
+    private StudentViewPage? studentsPage;
     #endregion
 
     private PageViewData currentViewDataState;
@@ -81,7 +81,7 @@ public class StudentView : AppView
     #region Create page callbacks
     private void CheckClassID(int id)
     {
-        
+
     }
 
     private void CreationPageCancel()
