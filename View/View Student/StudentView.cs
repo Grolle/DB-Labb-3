@@ -60,6 +60,7 @@ public class StudentView : AppView
     {
         Console.Clear();
         Draw(pageHeader);
+        studentStartPage!.Start();
     }
 
     #region Start page callbacks
@@ -72,6 +73,9 @@ public class StudentView : AppView
                 break;
             case "2":
                 createStudentPage?.Start();
+                break;
+            case "3":
+                OnQuitView?.Invoke();
                 break;
             default:
                 throw new FormatException("We do not support more than two menu options over here!");

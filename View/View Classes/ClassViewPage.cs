@@ -1,0 +1,202 @@
+using System;
+using System.Diagnostics;
+using System.Text;
+using Labb_3_Anropa_Databas.DTO.EduClasses.Get;
+using Labb_3_Anropa_Databas.DTO.Student_Data;
+using Labb_3_Anropa_Databas.Enums;
+
+namespace Labb_3_Anropa_Databas.View.View_Classes;
+
+public class ClassViewPage
+{
+
+    private readonly string startPrompt = "Press any button to print all classes.";
+    private readonly string[] classPrompts = [
+        "Please type in class ID of class you want to see details of.",
+        string.Join(Environment.NewLine,
+        "1. Order class after student first name.",
+        "2. Order class after student last name."),
+        string.Join(Environment.NewLine,
+        "1. Order by ascending.",
+        "2. Order by descending."
+        ),
+    ];
+
+    #region Events
+    public Action? OnWriteCancel;
+    public Action? OnCancel;
+    public Action? OnFetchAllClasses;
+    public Action<EntitySorting, int>? OnSortClass; //sort type, class id
+    #endregion
+
+    private ClassViewData? cachedClassData;
+
+    private int classID;
+    private bool sortOnFirstName;
+    private bool orderByDesc;
+
+    private int step;
+
+    public void Start()
+    {
+        step = 0;
+        Console.Clear();
+        Console.WriteLine(startPrompt);
+        Console.ReadKey();
+
+        if (cachedClassData == null)
+            OnFetchAllClasses?.Invoke();
+        else
+            PrintAllClasses(cachedClassData.ClassList);
+    }
+
+    private void PrintOptions()
+    {
+        Console.WriteLine(classPrompts[step]);
+        OnWriteCancel?.Invoke();
+
+        ListenForInput();
+    }
+
+    private void ListenForInput()
+    {
+        string userInput = Console.ReadLine() ?? "";
+        string inputTL = userInput.Trim().ToLower();
+
+        if (inputTL == "c")
+        {
+            OnCancel?.Invoke();
+        }
+        else if(inputTL == "b")
+        {
+            Start();
+        }
+
+        if (step < 3)
+            BuildStudent(inputTL);
+        else
+        {
+            Console.Clear();
+            OnWriteCancel?.Invoke();
+            if (step == 3)
+                WriteBack();
+
+            ListenForInput();
+        }
+    }
+
+    private void BuildStudent(string input)
+    {
+        bool validated;
+        switch (step)
+        {
+            case 0:
+                validated = ValidateClasID(input);
+
+                if (validated)
+                    classID = int.Parse(input);
+                break;
+            case 1:
+                validated = ValidateInput(input);
+                if (!validated)
+                {
+                    sortOnFirstName = input == "1";
+                }
+                break;
+            case 2:
+                validated = ValidateInput(input);
+                if (validated)
+                {
+                    orderByDesc = input == "2";
+                }
+                break;
+            default:
+                throw new UnreachableException("Filter prompt only has three steps!");
+        }
+
+        if (validated)
+            step++;
+
+        if (step < classPrompts.Length)
+        {
+            Console.Clear();
+            PrintOptions();
+        }
+        else
+        {
+            CallForSortedClass();
+        }
+    }
+
+    private bool ValidateInput(string input) => input == "1" || input == "2";
+
+    private bool ValidateClasID(string id)
+    {
+        if (int.TryParse(id, out int val))
+        {
+            if (cachedClassData!.ClassList.Any(c => c.ClassID == val))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void PrintAllClasses(IReadOnlyList<ClassData> classes)
+    {
+        StringBuilder sb = new();
+        foreach (var c in classes)
+        {
+            sb.AppendLine($"ID : {c.ClassID}, Name : {c.Name}, Teacher : {c.TeacherName}");
+        }
+
+        string classOutput = sb.ToString();
+        Console.Clear();
+        Console.WriteLine(classOutput);
+        PrintOptions();
+    }
+
+    private void CallForSortedClass()
+    {
+        EntitySorting sorting;
+
+        if (sortOnFirstName && orderByDesc)
+            sorting = EntitySorting.FirstName_Desc;
+        else if (!sortOnFirstName && orderByDesc)
+            sorting = EntitySorting.LastName_Desc;
+        else if (sortOnFirstName && !orderByDesc)
+            sorting = EntitySorting.FirstName_Asc;
+        else
+            sorting = EntitySorting.LastName_Asc;
+
+
+        OnSortClass?.Invoke(sorting, classID);
+    }
+
+    public void SetSortedClass(StudentViewData studentData)
+    {
+        StringBuilder sb = new();
+        foreach (var s in studentData.StudentList)
+        {
+            sb.AppendLine($"First name : {s.FirstName} Last Name {s.LastName}");
+        }
+
+        string classList = sb.ToString();
+
+        Console.Clear();
+        Console.WriteLine(classList);
+        OnWriteCancel?.Invoke();
+        WriteBack();
+        ListenForInput();
+    }
+
+    public void SetClasses(ClassViewData classes)
+    {
+        cachedClassData = classes;
+        PrintAllClasses(classes.ClassList);
+    }
+
+    private void WriteBack() => Console.WriteLine("Press B to go back to class selection.");
+
+
+
+}

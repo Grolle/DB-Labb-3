@@ -8,13 +8,13 @@ namespace Labb_3_Anropa_Databas.View;
 public abstract class AppView : IDisposable
 {
 
+    public Action? OnQuitView;
     public AppView()
     {
         Start();
     }
 
     public abstract void Awake();
-
     public abstract void Start();
     public virtual void Draw(string content)
     {

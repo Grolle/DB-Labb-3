@@ -23,11 +23,11 @@ public class StartView : AppView
         Console.WriteLine(page);
     }
 
-    public override void Clear()
+    public override void Awake()
     {
-        Console.Clear();
-        Draw(pageHeader);
-        Draw(instructions);
     }
 
+    public override void Dispose()
+    {
+    }
 }
