@@ -18,6 +18,7 @@ public class ClassViewService : ViewService
         this.classView = view as ClassView;
         classView!.OnRequestAllClasses += FetchAllClasses;
         classView.OnRequestSortedClass += FetchStudents;
+        classView!.OnNewView += OnNewView;
     }
 
     #region Fetch DB Data

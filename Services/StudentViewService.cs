@@ -20,6 +20,7 @@ public class StudentViewService : ViewService
         studentView!.OnAddStudent += AddStudent;
         studentView!.OnCheckClassID += CheckOnClassID;
         studentView!.OnFetchAllStudents += FetchAllStudents;
+        studentView!.OnNewView += OnNewView;
     }
 
     private void AddStudent(StudentSaveData studentData)

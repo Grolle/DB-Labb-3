@@ -42,7 +42,7 @@ public class ClassView : AppView
         if (validated)
         {
             if (inputTL == "1") classViewPage!.Start();
-            else OnQuitView?.Invoke();
+            else OnNewView?.Invoke(Enums.ApplicationView.Start);
         }
         else
         {
@@ -72,7 +72,7 @@ public class ClassView : AppView
 
     public override void Dispose()
     {
-        OnQuitView = null;
+        OnNewView = null;
         OnRequestAllClasses = null;
         OnRequestSortedClass = null;
         classViewPage!.OnWriteCancel -= WriteCancel;

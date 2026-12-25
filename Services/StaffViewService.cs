@@ -21,6 +21,7 @@ public class StaffViewService : ViewService
         staffView.OnRequestSaveStaff += SaveStaffToDB;
         staffView.OnRequestSortedStaff += FetchSortedStaff;
         staffView.OnRequestValidatePositionID += ValidatePositionID;
+        staffView!.OnNewView += OnNewView;
     }
 
     private void FetchAllCategories() => FetchAllCategories(OnAllCategories);

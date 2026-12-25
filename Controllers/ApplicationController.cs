@@ -13,7 +13,7 @@ public class ApplicationController
 
     public void Run()
     {
-        LoadNewView(ApplicationView.Start);
+        ApplicationNewView(ApplicationView.Start);
     }
 
     private void ApplicationNewView(ApplicationView newView)
@@ -36,12 +36,22 @@ public class ApplicationController
     private void LoadNewView(ApplicationView appView)
     {
         currentViewService?.Dispose();
+        currentView?.Dispose();
 
         currentView = AppView.GenerateAppView(appView);
 
         currentViewService = ViewService.GenerateViewService(appView);
 
         currentViewService.OnStateDataUpdate += ApplicationDbCall;
+        currentViewService.OnViewDataUpdate += ApplicationNewView;
+
+        currentViewService.ServeView(currentView);
+
+        if(appView == ApplicationView.Start)
+        {
+            var startService = (StartViewService)currentViewService;
+            startService.OnExit += ExitApplication;
+        }
     }
         
     

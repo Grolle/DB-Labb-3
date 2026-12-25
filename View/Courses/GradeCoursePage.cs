@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using Labb_3_Anropa_Databas.DTO.Student_Data;
 using Labb_3_Anropa_Databas.Enums;
@@ -11,7 +12,9 @@ public class GradeCoursePage
     {
         public int CourseID;
         public int StudentID;
+        public int StaffID;
         public string? Grade;
+        public DateTime GradeDate;
     }
 
     #region Events
@@ -19,6 +22,7 @@ public class GradeCoursePage
     public Action? OnCancel;
     public Action<int>? OnCheckCourseID;
     public Action<int>? OnCheckStudentID;
+    public Action<int>? OnCheckStaffID;
     public Action<StudentGradeSaveData>? OnSaveGradeStudent;
     #endregion
 
@@ -26,7 +30,9 @@ public class GradeCoursePage
     [
         "Type in ID of course.",
         "Type in ID of student.",
-        "Type in grade of student. (A-F)"
+        "Type in ID of staff.",
+        "Type in grade of student. (A-F)",
+        "Type in date of grading. (yyyy-MM-dd)"
     ];
 
     private static readonly string[] validGrades = ["A", "B", "C", "D", "E", "F"];
@@ -34,6 +40,7 @@ public class GradeCoursePage
     private GradeData gradeData;
     private int cachedCourseID;
     private int cachedStudentID;
+    private int cachedStaffID;
     private int step;
 
     public void Start()
@@ -90,6 +97,16 @@ public class GradeCoursePage
                 OnCheckStudentID?.Invoke(studentID);
                 return;
             case 2:
+                if (!int.TryParse(input, out int staffID))
+                {
+                    InvalidInput("Staff ID can only be numbers.");
+                    return;
+                }
+
+                cachedStaffID = staffID;
+                OnCheckStaffID?.Invoke(staffID);
+                return;
+            case 3:
                 string grade = input.ToUpper();
 
                 if (!ValidateGrade(grade))
@@ -100,8 +117,18 @@ public class GradeCoursePage
 
                 gradeData.Grade = grade;
                 break;
+            case 4:
+                if (!ValidateGradeDate(input))
+                {
+                    InvalidInput("Grade date must be a valid date in the format yyyy-MM-dd.");
+                    return;
+                }
+
+                DateOnly gradeDate = DateOnly.ParseExact(input, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                gradeData.GradeDate = gradeDate.ToDateTime(TimeOnly.MinValue);
+                break;
             default:
-                throw new InvalidOperationException("Grade prompt only has three steps!");
+                throw new InvalidOperationException("Grade prompt has an unexpected step!");
         }
 
         step++;
@@ -117,6 +144,7 @@ public class GradeCoursePage
 
     #region Validators
     private static bool ValidateGrade(string grade) => validGrades.Contains(grade);
+    private static bool ValidateGradeDate(string date) => DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
     private void InvalidInput(string message)
     {
@@ -154,6 +182,20 @@ public class GradeCoursePage
 
         PrintOptions();
     }
+
+    public void StaffIDVerified(bool verified)
+    {
+        if (verified)
+        {
+            gradeData.StaffID = cachedStaffID;
+            step++;
+            Console.Clear();
+        }
+        else
+            Console.WriteLine("Staff ID you put in does not exist in database..");
+
+        PrintOptions();
+    }
     #endregion
 
     private void SaveGrade()
@@ -161,8 +203,11 @@ public class GradeCoursePage
         StudentGradeSaveData saveData = new()
         {
             DbInteractionType = DBInteractionType.Update,
-            SutdentID = gradeData.StudentID,
+            StudentID = gradeData.StudentID,
+            CoursesID = gradeData.CourseID,
+            StaffID = gradeData.StaffID,
             Grade = gradeData.Grade!,
+            GradeDate = gradeData.GradeDate,
         };
 
         OnSaveGradeStudent?.Invoke(saveData);

@@ -74,7 +74,7 @@ public class StudentView : AppView
                 createStudentPage?.Start();
                 break;
             case "3":
-                OnQuitView?.Invoke();
+                OnNewView?.Invoke(Enums.ApplicationView.Start);
                 break;
             default:
                 throw new FormatException("We do not support more than two menu options over here!");

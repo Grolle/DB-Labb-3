@@ -75,7 +75,7 @@ public class StaffView : AppView
                 createStaffPage!.Start();
                 break;
             case "5":
-                OnQuitView?.Invoke();
+                OnNewView?.Invoke(Enums.ApplicationView.Start);
                 break;
         }
     }
@@ -83,27 +83,27 @@ public class StaffView : AppView
     #region View Calls
     private void FetchSortedStaff(EntitySorting sorting)
     {
-
+        OnRequestSortedStaff?.Invoke(sorting);
     }
 
     private void FetchAllStaffPositions()
     {
-
+        OnRequestAllStaffPositions?.Invoke();
     }
 
     private void FetchStaffByPositionID(int id)
     {
-
+        OnRequestFetchStaffByPositionID?.Invoke(id);
     }
 
     private void SaveStaff(StaffSaveData saveData)
     {
-
+        OnRequestSaveStaff?.Invoke(saveData);
     }
 
     private void ValidatePositionID(int id)
     {
-
+        OnRequestValidatePositionID?.Invoke(id);
     }
     #endregion
 
@@ -131,6 +131,29 @@ public class StaffView : AppView
 
     public override void Dispose()
     {
-        throw new NotImplementedException();
+        staffStartPage!.OnWriteQuit -= WriteCancel;
+        staffStartPage!.OnUserMenuChoice -= StartMenuChoice;
+
+        generalViewPage!.OnWriteCancel -= WriteCancel;
+        generalViewPage!.OnCancel -= Start;
+        generalViewPage!.OnFetchStaff -= FetchSortedStaff;
+
+        occupationViewPage!.OnCancel -= Start;
+        occupationViewPage!.OnWriteCancel -= WriteCancel;
+        occupationViewPage!.OnFetchAllPositions -= FetchAllStaffPositions;
+        occupationViewPage!.OnFetchStaffOnPositionID -= FetchStaffByPositionID;
+
+
+        createStaffPage!.OnCancel -= Start;
+        createStaffPage!.OnWriteCancel -= WriteCancel;
+        createStaffPage!.OnSaveStaff -= SaveStaff;
+        createStaffPage!.OnValidatePositionID -= ValidatePositionID;
+
+
+        OnRequestSortedStaff = null;
+        OnRequestAllStaffPositions = null;
+        OnRequestFetchStaffByPositionID = null;
+        OnRequestSaveStaff = null;
+        OnRequestValidatePositionID = null;
     }
 }

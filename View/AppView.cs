@@ -8,7 +8,7 @@ namespace Labb_3_Anropa_Databas.View;
 public abstract class AppView : IDisposable
 {
 
-    public Action? OnQuitView;
+    public Action<ApplicationView>? OnNewView;
     public AppView()
     {
         Start();

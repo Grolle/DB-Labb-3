@@ -13,6 +13,7 @@ public class CourseView : AppView
     public Action? OnRequestActiveCourses;
     public Action<int>? OnCheckCourseID;
     public Action<int>? OnCheckStudentID;
+    public Action<int>? OnCheckStaffID;
     public Action<StudentGradeSaveData>? OnSaveGradeStudent;
     #endregion
 
@@ -36,6 +37,7 @@ public class CourseView : AppView
         gradeCoursePage.OnWriteCancel += WriteCancel;
         gradeCoursePage.OnCheckCourseID += CheckCourseID;
         gradeCoursePage.OnCheckStudentID += CheckStudentID;
+        gradeCoursePage.OnCheckStaffID += CheckStaffID;
         gradeCoursePage.OnSaveGradeStudent += SaveGradeStudent;
     }
 
@@ -57,7 +59,7 @@ public class CourseView : AppView
                 gradeCoursePage!.Start();
                 break;
             case "3":
-                OnQuitView?.Invoke();
+                OnNewView?.Invoke(Enums.ApplicationView.Start);
                 break;
             default:
                 throw new FormatException("We do not support more than three menu options over here!");
@@ -85,6 +87,11 @@ public class CourseView : AppView
         OnCheckStudentID?.Invoke(studentID);
     }
 
+    private void CheckStaffID(int staffID)
+    {
+        OnCheckStaffID?.Invoke(staffID);
+    }
+
     private void SaveGradeStudent(StudentGradeSaveData saveData)
     {
         OnSaveGradeStudent?.Invoke(saveData);
@@ -98,6 +105,11 @@ public class CourseView : AppView
     public void OnStudentIDVerified(bool verified)
     {
         gradeCoursePage?.StudentIDVerified(verified);
+    }
+
+    public void OnStaffIDVerified(bool verified)
+    {
+        gradeCoursePage?.StaffIDVerified(verified);
     }
 
     public void OnGradeSaved(bool success)
@@ -119,11 +131,13 @@ public class CourseView : AppView
         gradeCoursePage?.OnWriteCancel -= WriteCancel;
         gradeCoursePage?.OnCheckCourseID -= CheckCourseID;
         gradeCoursePage?.OnCheckStudentID -= CheckStudentID;
+        gradeCoursePage?.OnCheckStaffID -= CheckStaffID;
         gradeCoursePage?.OnSaveGradeStudent -= SaveGradeStudent;
 
         OnRequestActiveCourses = null;
         OnCheckCourseID = null;
         OnCheckStudentID = null;
+        OnCheckStaffID = null;
         OnSaveGradeStudent = null;
     }
 }

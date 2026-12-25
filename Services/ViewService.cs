@@ -8,7 +8,7 @@ namespace Labb_3_Anropa_Databas.Services;
 
 public abstract class ViewService() : IDisposable
 {
-    public Action<ApplicationViewData>? OnViewDataUpdate { get; set; }
+    public Action<ApplicationView>? OnViewDataUpdate { get; set; }
     public Action<ApplicationDbRequest>? OnStateDataUpdate { get; set; }
 
     public virtual void Dispose()
@@ -19,6 +19,8 @@ public abstract class ViewService() : IDisposable
 
     public abstract void ServeView(AppView view);
 
+    protected virtual void OnNewView(ApplicationView view) => OnViewDataUpdate?.Invoke(view);
+
 
     public static ViewService GenerateViewService(ApplicationView appView)
     {
@@ -27,8 +29,8 @@ public abstract class ViewService() : IDisposable
             ApplicationView.Start => new StartViewService(),
             ApplicationView.Classes => new ClassViewService(),
             ApplicationView.Courses => new CoursesViewService(),
-            // ApplicationView.Staff => new StaffViewService(),
-            // ApplicationView.Students => new StudentViewService(),
+            ApplicationView.Staff => new StaffViewService(),
+            ApplicationView.Students => new StudentViewService(),
             _ => throw new ArgumentException($"Cannot build service for {appView}")
         };
     }
