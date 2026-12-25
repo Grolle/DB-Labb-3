@@ -116,9 +116,18 @@ public class StaffGeneralViewPage
     public void DisplayStaff(StaffViewData staff)
     {
         StringBuilder sb = new();
+        if (staff.StatusCode != StatusCode.Success)
+        {
+            Console.Clear();
+            Console.WriteLine("Error accessing staff, press any button to return to menu.");
+            Console.ReadKey();
+            Console.Clear();
+            OnCancel?.Invoke();
+        }
+        
         foreach (var s in staff.StaffList)
         {
-            sb.AppendLine($"Name : {s.FullName}, Position : {s.Position}");
+            sb.AppendLine($"Name : {s.FirstName} {s.LastName}, Position : {s.Position}");
         }
         string staffInfo = sb.ToString();
 

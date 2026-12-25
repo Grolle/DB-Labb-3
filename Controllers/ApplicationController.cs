@@ -28,24 +28,6 @@ public class ApplicationController
         dbRequest.OnDbResult.Invoke(result);
     }
 
-    private void ApplicationBackendCall_Write(ApplicationSaveData appSaveData)
-    {
-        
-    }
-    
-    private void ApplicationBackendCall_Read()
-    {
-        
-    }
-
-    private void ApplicationViewCall(ApplicationViewData avd)
-    {
-        if (avd.ClearOnDraw)
-            currentView.Clear();
-
-        currentView.Draw(avd.ViewText);
-    }
-
     private void ExitApplication()
     {
         Environment.Exit(0);
@@ -59,11 +41,7 @@ public class ApplicationController
 
         currentViewService = ViewService.GenerateViewService(appView);
 
-        currentViewService.OnNewView += ApplicationNewView;
         currentViewService.OnStateDataUpdate += ApplicationDbCall;
-        currentViewService.OnViewDataUpdate += ApplicationViewCall;
-        currentViewService.OnExit += ExitApplication;
-        currentViewService.Start();
     }
         
     

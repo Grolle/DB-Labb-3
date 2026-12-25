@@ -182,7 +182,7 @@ public class StudentCreationPage
                 DbInteractionType = DBInteractionType.Create,
                 FirstName = student!.FirstName!,
                 LastName = student!.LastName!,
-                IdentityNumber = student!.IdentityNr,
+                IdentityNumber = student!.IdentityNr ?? "",
                 ClassID = student!.ClassID,
             };
 

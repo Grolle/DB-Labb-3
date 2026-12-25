@@ -6,13 +6,15 @@ public class StaffCreationPage
 {
     private string[] creationPrompts =
     [
-        "Please type in full name of employee.",
+        "Please type in first name of employee.",
+        "Please type in last name of employee.",
         "Please type in ID of employee position.",
     ];
 
     private struct StaffData
     {
-        public string FullName;
+        public string FirstName;
+        public string LastName;
         public int PositionID;
     }
 
@@ -62,9 +64,21 @@ public class StaffCreationPage
                     return;
                 }
 
-                staff.FullName = input;
+                staff.FirstName = input;
                 break;
             case 1:
+                validated = ValidateName(input);
+
+                if (!validated)
+                {
+                    Console.Clear();
+                    PrintOptions();
+                    return;
+                }
+
+                staff.LastName = input;
+                break;
+            case 2:
                 if (int.TryParse(input, out int val))
                     ValidatePositionID(val);
                 else
@@ -86,7 +100,6 @@ public class StaffCreationPage
         }
     }
 
-
     #region Validators
     private static bool ValidateName(string name)
     {
@@ -105,7 +118,7 @@ public class StaffCreationPage
         if (valid) ShowConfirmation();
         else
         {
-            step = 1;
+            step = 2;
             Console.Clear();
             Console.WriteLine("Position ID was not valid, please try again.");
             OnCancel?.Invoke();
@@ -117,7 +130,7 @@ public class StaffCreationPage
     private void ShowConfirmation()
     {
         string summary = string.Join(Environment.NewLine,
-            $"Name: {staff!.FullName}",
+            $"Name: {staff!.FirstName + " " + staff!.LastName}",
             $"Position ID: {staff!.PositionID}",
             "",
             "Save Student? (y/n)");
@@ -127,9 +140,10 @@ public class StaffCreationPage
         if (input == "y")
         {
             StaffSaveData ssd = new()
-            {   
+            {
                 DbInteractionType = Enums.DBInteractionType.Create,
-                FullName = staff.FullName,
+                FirstName = staff.FirstName,
+                LastName = staff.LastName,
                 PositionID = staff.PositionID,
             };
 
@@ -144,14 +158,14 @@ public class StaffCreationPage
             Console.Clear();
             ShowConfirmation();
         }
-            
+
     }
     #region Data Requests
 
     #endregion
 
     #region Receieve Data
-    private void StaffAdded(bool success)
+    public void StaffAdded(bool success)
     {
         if (success)
             Console.WriteLine("Staff saved!");
@@ -166,3 +180,4 @@ public class StaffCreationPage
     }
     #endregion
 }
+

@@ -7,9 +7,7 @@ public partial class Grade
 {
     public int Id { get; set; }
 
-    public int StudentId { get; set; }
-
-    public int CourseId { get; set; }
+    public int StudentsCoursesId { get; set; }
 
     public int StaffId { get; set; }
 
@@ -17,11 +15,9 @@ public partial class Grade
 
     public DateOnly GradeDate { get; set; }
 
-    public virtual Course Course { get; set; } = null!;
-
     public virtual GradeValue GradeValue { get; set; } = null!;
 
     public virtual Staff Staff { get; set; } = null!;
 
-    public virtual Student Student { get; set; } = null!;
+    public virtual StudentsCourse StudentsCourses { get; set; } = null!;
 }

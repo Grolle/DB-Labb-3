@@ -19,10 +19,9 @@ public class StudentView : AppView
     private readonly string pageHeader = "This is the student page maddafakka";
 
     #region Events
-    public Action<int>? OnFetchStudentOnId;
     public Action<EntitySorting>? OnFetchAllStudents;
     public Action<StudentSaveData>? OnAddStudent;
-    public Action<int, Action<bool>>? OnCheckClassID;
+    public Action<int>? OnCheckClassID;
     #endregion
 
     #region Pages
@@ -87,7 +86,7 @@ public class StudentView : AppView
     private void CheckClassID(int id)
     {
         currentViewDataState = PageViewState.ConfirmClassID;
-        OnCheckClassID?.Invoke(id, ConfirmClassID);
+        OnCheckClassID?.Invoke(id);
     }
 
     private void PageCancel()
@@ -120,6 +119,8 @@ public class StudentView : AppView
     #endregion
 
     #region Backend callsbacks
+    public void AllStudents(StudentClassViewData students) => studentsPage!.DisplayStudents(students);
+    public void StudentSaved(StatusCode statusCode) => createStudentPage!.StudentAdded(statusCode == StatusCode.Success);
     public void OnApplicationViewData(ApplicationViewData applicationViewData)
     {
         switch (currentViewDataState)
@@ -135,9 +136,9 @@ public class StudentView : AppView
         }
     }
 
-    public void OnClassIdExist(bool exist)
+    public void OnClassIdExist(StatusCode statusCode)
     {
-        createStudentPage!.ClassIdIsValid(exist);
+        createStudentPage!.ClassIdIsValid(statusCode == StatusCode.Success);
     }
     #endregion
 
@@ -155,7 +156,6 @@ public class StudentView : AppView
         createStudentPage?.CheckClassId -= CheckClassID;
         createStudentPage?.SaveStudent -= SaveStudent;
 
-        OnFetchStudentOnId = null;
         OnFetchAllStudents = null;
         OnAddStudent = null;
         OnCheckClassID = null;

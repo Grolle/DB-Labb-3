@@ -168,7 +168,6 @@ public class ClassViewPage
         else
             sorting = EntitySorting.LastName_Asc;
 
-
         OnSortClass?.Invoke(sorting, classID);
     }
 

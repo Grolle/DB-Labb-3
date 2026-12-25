@@ -1,16 +1,29 @@
 using Labb_3_Anropa_Databas.Controllers;
+using Labb_3_Anropa_Databas.DTO.Student_Data;
+using Labb_3_Anropa_Databas.View;
 
 namespace Labb_3_Anropa_Databas.Services;
 
-public class CoursesViewService(InputHandler inputHandler) : ViewService(inputHandler)
+public class CoursesViewService: ViewService
 {
-    public override void Init()
+
+    private CourseView? courseView;
+    public override void ServeView(AppView view)
     {
-        throw new NotImplementedException();
+        if (view is not CourseView) throw new ArgumentException("Wrong view buddeh");
+
+        courseView = view as CourseView;
+        courseView!.OnRequestActiveCourses += RequestActiveCourses;
+        courseView!.OnSaveGradeStudent += GradeStudent;
     }
 
-    protected override void OnViewInput(string input)
+    private void RequestActiveCourses()
     {
-        throw new NotImplementedException();
+
+    }
+    
+    private void GradeStudent(StudentGradeSaveData data)
+    {
+        
     }
 }

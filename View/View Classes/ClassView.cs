@@ -1,4 +1,6 @@
 using System;
+using Labb_3_Anropa_Databas.DTO.EduClasses.Get;
+using Labb_3_Anropa_Databas.DTO.Student_Data;
 using Labb_3_Anropa_Databas.Enums;
 using Labb_3_Anropa_Databas.View.View_Classes;
 
@@ -6,6 +8,12 @@ namespace Labb_3_Anropa_Databas.View;
 
 public class ClassView : AppView
 {
+
+    #region Events
+    public Action? OnRequestAllClasses;
+    public Action<EntitySorting, int>? OnRequestSortedClass;
+    #endregion
+
 
     private readonly string pageHeader = "This is the class page maddafakka";
     private ClassViewPage? classViewPage;
@@ -51,18 +59,22 @@ public class ClassView : AppView
 
     private bool ValidateInput(string input) => input == "1" || input == "2";
 
-    private void FetchAllClasses()
-    {
 
-    }
+    #region  Data handling
+    private void FetchAllClasses() => OnRequestAllClasses?.Invoke();
 
-    private void FetchSortedClass(EntitySorting sorting, int classID)
-    {
+    private void FetchSortedClass(EntitySorting sorting, int classID) => OnRequestSortedClass?.Invoke(sorting, classID);
 
-    }
+    public void ServeSortedClass(StudentViewData students) => classViewPage!.SetSortedClass(students);
+
+    public void ServeAllClasses(ClassViewData classes) => classViewPage!.SetClasses(classes);
+    #endregion
+
     public override void Dispose()
     {
         OnQuitView = null;
+        OnRequestAllClasses = null;
+        OnRequestSortedClass = null;
         classViewPage!.OnWriteCancel -= WriteCancel;
         classViewPage!.OnFetchAllClasses -= FetchAllClasses;
         classViewPage!.OnSortClass -= FetchSortedClass;

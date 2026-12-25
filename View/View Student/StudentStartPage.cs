@@ -9,10 +9,10 @@ public class StudentStartPage
     public Action<string>? UserMenuChoice;
     public Action? OnWriteQuit;
     private readonly string pageInstructions = string.Join(Environment.NewLine,
-    "Menu Options",
-    "1. Show Students",
-    "2. Add Student",
-    "3. Go to start menu.");
+        "Menu Options",
+        "1. Show Students",
+        "2. Add Student",
+        "3. Go to start menu.");
 
     public void Start()
     {

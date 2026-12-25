@@ -7,7 +7,8 @@ public record StaffViewData : ApplicationViewData
 
 public record StaffData
 {
-    public required string FullName { get; init; }
+    public required string FirstName { get; init; }
+    public required string LastName { get; init; }
     public required string Position { get; init; }
     public required int PositionID { get; init; }
 }

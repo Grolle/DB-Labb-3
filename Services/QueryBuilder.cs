@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using Labb_3_Anropa_Databas.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Labb_3_Anropa_Databas.Services;
 
@@ -23,12 +25,7 @@ public class QueryBuilder
         return q => q.OrderBy(className);
     }
 
-    public static Func<IQueryable<Class>, IQueryable<Class>> QueryClassOnID(int id)
-    {
-        return c => c.Where(x => x.Id == id).Take(1);
-    }
-
-    public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryStudentsByClassOrderByName(int classID, bool desc, bool orderByFirstName)
+    public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryStudentsByClass_Ordered(int classID, bool desc, bool orderByFirstName)
     {
         Expression<Func<Student, string>> name = n => orderByFirstName ? n.FirstName : n.LastName;
         //neat way of packaging the return to use ternary operators and make it readable, thanks to codex.
@@ -38,14 +35,24 @@ public class QueryBuilder
             return desc ? filtered.OrderByDescending(name) : filtered.OrderBy(name);
         };
     }
-
-    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffOnPosition(int positionID)
+    public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryAllStudent_Ordered(bool orderByFirstName, bool desc)
     {
-        return q => q.Where(s => s.PositionsId == positionID);
+        Expression<Func<Student, string>> name = s => orderByFirstName ? s.FirstName : s.LastName;
+        return q => desc ? q.OrderByDescending(name) : q.OrderBy(name);
     }
+    public static Func<IQueryable<Staff>, IOrderedQueryable<Staff>> QueryAllStaffOrdered(bool firstName, bool desc)
+    {
+        Expression<Func<Staff, string>> name = s => firstName ? s.FirstName : s.LastName;
 
+        return s => desc ? s.OrderByDescending(name) : s.OrderBy(name);
+    }
+    public static Func<IQueryable<Course>, IOrderedQueryable<Course>> QueryCourseOnDateRangeAndSortAsc(DateOnly from, DateOnly to) => c => c.Where(d => d.StartDate > from && d.EndDate < to).OrderBy(d => d.StartDate);
+    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffOnPosition(int positionID) => q => q.Where(s => s.PositionsId == positionID);
     public static Func<IQueryable<Position>, IQueryable<Position>> QueryAllPositions() => p => p;
-
+    public static Func<IQueryable<Position>, IQueryable<Position>> QueryPositionOnID(int id) => p => p.Where(x => x.Id == id).Take(1).AsNoTracking();
     public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryAllStaff() => s => s;
+    public static Func<IQueryable<Class>, IQueryable<Class>> QueryClassOnID(int id) => c => c.Where(x => x.Id == id).Take(1).AsNoTracking();//skip tracking overhead since we¨re only reading the data, not going to use .SaveChange()
+    public static Func<IQueryable<Student>, IQueryable<Student>> QueryStudentOnID(int id) => s => s.Where(s => s.Id == id).Take(1).AsNoTracking();
+    public static Func<IQueryable<Course>, IQueryable<Course>> QueryCourseOnID(int id) => c => c.Where(c => c.Id == id).Take(1).AsNoTracking();
 
 }

@@ -2,7 +2,7 @@ using Labb_3_Anropa_Databas.Enums;
 
 namespace Labb_3_Anropa_Databas.Data;
 
-public class DbDbReadRequest<T> : ApplicationDbRequest where T : class
+public class DbReadRequest<T> : ApplicationDbRequest where T : class
 {
     public required Func<IQueryable<T>, IQueryable<T>> QueryFunc { get; init; }
     public override QueryResult Exectute(SchoolDBContext context)
