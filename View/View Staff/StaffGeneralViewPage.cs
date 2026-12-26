@@ -49,15 +49,16 @@ public class StaffGeneralViewPage
         if (input == "c")
         {
             OnCancel?.Invoke();
+            return;
         }
-        else if (step < filterPrompts.Length)
+
+        if (step < filterPrompts.Length)
         {
             FilterStaff(input);
         }
-        else //at the last step all we can do is quit. /Sun Tzu
+        else
         {
             OnCancel?.Invoke();
-            ListenForInput();
         }
     }
 
@@ -115,25 +116,27 @@ public class StaffGeneralViewPage
     #region Data Receive
     public void DisplayStaff(StaffViewData staff)
     {
-        StringBuilder sb = new();
         if (staff.StatusCode != StatusCode.Success)
         {
             Console.Clear();
             Console.WriteLine("Error accessing staff, press any button to return to menu.");
             Console.ReadKey();
-            Console.Clear();
             OnCancel?.Invoke();
+            return;
         }
-        
+
+        StringBuilder sb = new();
         foreach (var s in staff.StaffList)
         {
             sb.AppendLine($"Name : {s.FirstName} {s.LastName}, Position : {s.Position}");
         }
         string staffInfo = sb.ToString();
 
+        Console.Clear();
         Console.WriteLine(staffInfo);
+        Console.WriteLine("Press any button to return to menu.");
+        Console.ReadKey();
         OnCancel?.Invoke();
-        ListenForInput();
     }
     #endregion
 

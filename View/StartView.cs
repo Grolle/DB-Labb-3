@@ -20,6 +20,7 @@ public class StartView : AppView
 
     public override void Start()
     {
+        Console.Clear();
         Draw(pageHeader);
         Draw(instructions);
         ReadInput();
@@ -32,7 +33,7 @@ public class StartView : AppView
 
     private void ReadInput()
     {
-        string userInput = Console.ReadLine() ?? "";
+        string userInput = (Console.ReadLine() ?? "").Trim().ToLower();
 
         switch (userInput)
         {

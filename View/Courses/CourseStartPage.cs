@@ -6,7 +6,6 @@ namespace Labb_3_Anropa_Databas.View.Courses;
 public class CourseStartPage
 {
     public Action<string>? UserMenuChoice;
-    public Action? OnWriteQuit;
     private readonly string pageInstructions = string.Join(Environment.NewLine,
         "Menu Options",
         "1. Show active courses",
@@ -19,9 +18,8 @@ public class CourseStartPage
         while (true)
         {
             Console.WriteLine(pageInstructions);
-            OnWriteQuit?.Invoke();
 
-            answer = Console.ReadLine() ?? "";
+            answer = (Console.ReadLine() ?? "").Trim();
 
             Console.Clear();
 

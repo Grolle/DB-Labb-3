@@ -7,7 +7,6 @@ namespace Labb_3_Anropa_Databas.View.Student;
 public class StudentStartPage
 {
     public Action<string>? UserMenuChoice;
-    public Action? OnWriteQuit;
     private readonly string pageInstructions = string.Join(Environment.NewLine,
         "Menu Options",
         "1. Show Students",
@@ -21,7 +20,7 @@ public class StudentStartPage
         {
             Console.WriteLine(pageInstructions);
 
-            answer = Console.ReadLine() ?? "";
+            answer = (Console.ReadLine() ?? "").Trim();
 
             Console.Clear();
             

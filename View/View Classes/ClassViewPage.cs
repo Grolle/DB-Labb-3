@@ -40,6 +40,8 @@ public class ClassViewPage
     public void Start()
     {
         step = 0;
+        sortOnFirstName = false;
+        orderByDesc = false;
         Console.Clear();
         Console.WriteLine(startPrompt);
         Console.ReadKey();
@@ -66,10 +68,12 @@ public class ClassViewPage
         if (inputTL == "c")
         {
             OnCancel?.Invoke();
+            return;
         }
-        else if(inputTL == "b")
+        else if (inputTL == "b" && step == 3)
         {
             Start();
+            return;
         }
 
         if (step < 3)
@@ -98,7 +102,7 @@ public class ClassViewPage
                 break;
             case 1:
                 validated = ValidateInput(input);
-                if (!validated)
+                if (validated)
                 {
                     sortOnFirstName = input == "1";
                 }
@@ -173,6 +177,20 @@ public class ClassViewPage
 
     public void SetSortedClass(StudentViewData studentData)
     {
+        if (studentData.StatusCode != StatusCode.Success)
+        {
+            Console.Clear();
+            Console.WriteLine("Could not fetch students for that class.");
+            Console.WriteLine("Press any button to go back to class selection.");
+            Console.ReadKey();
+            step = 0;
+            if (cachedClassData != null)
+                PrintAllClasses(cachedClassData.ClassList);
+            else
+                OnCancel?.Invoke();
+            return;
+        }
+
         StringBuilder sb = new();
         foreach (var s in studentData.StudentList)
         {
@@ -190,6 +208,16 @@ public class ClassViewPage
 
     public void SetClasses(ClassViewData classes)
     {
+        if (classes.StatusCode != StatusCode.Success)
+        {
+            Console.Clear();
+            Console.WriteLine("Could not fetch classes from the database.");
+            Console.WriteLine("Press any button to go back.");
+            Console.ReadKey();
+            OnCancel?.Invoke();
+            return;
+        }
+
         cachedClassData = classes;
         PrintAllClasses(classes.ClassList);
     }

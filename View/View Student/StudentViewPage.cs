@@ -83,7 +83,7 @@ public class StudentViewPage
                 OnCancel?.Invoke();
                 break;
             case StudentViewState.Overview:
-                Start();
+                OnCancel?.Invoke();
                 break;
             case StudentViewState.DetailedView:
                 step = 2;
@@ -137,6 +137,16 @@ public class StudentViewPage
 
     public void DisplayStudents(StudentClassViewData students)
     {
+        if (students.StatusCode != StatusCode.Success)
+        {
+            Console.Clear();
+            Console.WriteLine("Could not fetch students from the database.");
+            Console.WriteLine("Press any button to go back.");
+            Console.ReadKey();
+            OnCancel?.Invoke();
+            return;
+        }
+
         cachedStudents = students.Students;
         PrintStudentOverview();
         PrintOptions();

@@ -31,6 +31,7 @@ public class StaffDepartmentViewPage
     {
         Console.Clear();
         step = 0;
+        selectedDepartment = null;
         PrintOptions();
     }
 
@@ -102,25 +103,25 @@ public class StaffDepartmentViewPage
 
     private void PrintDepartInformation(IReadOnlyList<DepartmentData>? departments)
     {
-        if (departments == null)
+        if (departments == null || departments.Count == 0)
         {
-            Console.WriteLine("No people employed inside this department, meep meep.");
-            Start();
-        }
-        else
-        {
-            StringBuilder sb = new();
-            foreach (var d in departments)
-            {
-                sb.AppendLine($"Department ID : {d.DepartmentID}, Department Name : {d.Name}, Employee Count : {d.EmployeeCount}");
-            }
-
-            string information = sb.ToString();
             Console.Clear();
-            Console.WriteLine("Department Information");
-            Console.WriteLine(information);
-            PrintOptions();
+            Console.WriteLine("No departments found.");
+            OnCancel?.Invoke();
+            return;
         }
+
+        StringBuilder sb = new();
+        foreach (var d in departments)
+        {
+            sb.AppendLine($"Department ID : {d.DepartmentID}, Department Name : {d.Name}, Employee Count : {d.EmployeeCount}");
+        }
+
+        string information = sb.ToString();
+        Console.Clear();
+        Console.WriteLine("Department Information");
+        Console.WriteLine(information);
+        PrintOptions();
     }
 
     private void PrintStaffByDepartment(IReadOnlyList<StaffData> staffData)
@@ -149,6 +150,16 @@ public class StaffDepartmentViewPage
     public void SetDepartmentData(DepartmentViewData dvd)
     {
         cachedDepartmenData = dvd;
+        if (dvd.StatusCode != Enums.StatusCode.Success || dvd.DepartmentList.Count == 0)
+        {
+            Console.Clear();
+            Console.WriteLine("Could not fetch departments from the database.");
+            Console.WriteLine("Press any button to return to menu.");
+            Console.ReadKey();
+            OnCancel?.Invoke();
+            return;
+        }
+
         PrintDepartInformation(dvd.DepartmentList);
     }
     public void SetStaffByDepartment(StaffViewData svd)

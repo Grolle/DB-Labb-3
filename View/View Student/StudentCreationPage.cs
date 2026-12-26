@@ -34,6 +34,8 @@ public class StudentCreationPage
 
     public void Start()
     {
+        step = 0;
+        cachedClassID = 0;
         student = new();
         PrintOptions();
     }
@@ -48,7 +50,14 @@ public class StudentCreationPage
 
     private void ListenForInput()
     {
-        string userInput = Console.ReadLine() ?? "";
+        string userInput = (Console.ReadLine() ?? "").Trim();
+
+        if (userInput.ToLower() == "c")
+        {
+            OnCancel?.Invoke();
+            return;
+        }
+
         BuildStudent(userInput);
     }
 
@@ -120,21 +129,12 @@ public class StudentCreationPage
     #region Validators
     private bool ValidateName(string name)
     {
-        if (string.IsNullOrEmpty(name)) return false;
-        return !int.TryParse(name, out int val);
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        return !name.Any(c => char.IsDigit(c));
     }
     private bool ValidateIdNumber(string id)
     {
-        string onlyNum = Regex.Replace(id, @"[^0-9]", "");
-        string noNum = Regex.Replace(id, @"[0-9]", "");
-
-        if (onlyNum.Length == 10 || onlyNum.Length == 12)
-        {
-            if (noNum.Length == 1 && noNum == "-")
-                return true;
-        }
-
-        return false;
+        return Regex.IsMatch(id, @"^(\d{6}-\d{4}|\d{8}-\d{4})$");
     }
     public void ClassIdIsValid(bool isValid)
     {
@@ -143,6 +143,8 @@ public class StudentCreationPage
             student!.ClassID = cachedClassID;
             step++;
             Console.Clear();
+            ShowConfirmation();
+            return;
         }
         else
             Console.WriteLine("Class id you put in does not exist in database..");
@@ -173,7 +175,7 @@ public class StudentCreationPage
             "",
             "Save Student? (y/n)");
 
-        var input = Console.ReadLine() ?? "";
+        var input = (Console.ReadLine() ?? "").Trim().ToLower();
 
         if (input == "y")
         {
@@ -192,6 +194,7 @@ public class StudentCreationPage
         {
             OnCancel?.Invoke();
         }
+        else
         {
             Console.Clear();
             ShowConfirmation();

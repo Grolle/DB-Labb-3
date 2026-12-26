@@ -36,7 +36,6 @@ public class StudentView : AppView
     {
         #region start page
         studentStartPage = new();
-        studentStartPage.OnWriteQuit += WriteQuit;
         studentStartPage.UserMenuChoice += StartPageMenuOption;
         #endregion
 
@@ -78,7 +77,7 @@ public class StudentView : AppView
                 OnNewView?.Invoke(Enums.ApplicationView.Start);
                 break;
             default:
-                throw new FormatException("We do not support more than two menu options over here!");
+                throw new FormatException("We do not support more than three menu options over here!");
         }
     }
     #endregion
@@ -146,7 +145,6 @@ public class StudentView : AppView
     //clear out the events
     public override void Dispose()
     {
-        studentStartPage?.OnWriteQuit -= WriteQuit;
         studentStartPage?.UserMenuChoice -= StartPageMenuOption;
 
         studentsPage?.OnCancel -= Start;

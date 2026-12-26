@@ -7,12 +7,19 @@ public class DbReadRequest<T> : ApplicationDbRequest where T : class
     public required Func<IQueryable<T>, IQueryable<T>> QueryFunc { get; init; }
     public override QueryResult Exectute(SchoolDBContext context)
     {
-        var dbSet = context.Set<T>();
-        var query = QueryFunc(dbSet);
-        var entityList = query.ToList();
-        StatusCode status = entityList.Count > 0 ? StatusCode.Success : StatusCode.Failed;
-        var result = new DbReadResult<T>(status, entityList);
+        try
+        {
+            var dbSet = context.Set<T>();
+            var query = QueryFunc(dbSet);
+            var entityList = query.ToList();
+            StatusCode status = entityList.Count > 0 ? StatusCode.Success : StatusCode.Failed;
+            var result = new DbReadResult<T>(status, entityList);
 
-        return result;
+            return result;
+        }
+        catch (Exception)
+        {
+            return new DbReadResult<T>(StatusCode.DatabaseError, Array.Empty<T>());
+        }
     }
 }

@@ -24,7 +24,6 @@ public class CourseView : AppView
     public override void Awake()
     {
         courseStartPage = new();
-        courseStartPage.OnWriteQuit += WriteCancel;
         courseStartPage.UserMenuChoice += StartPageMenuOption;
 
         activeCoursesPage = new();
@@ -120,7 +119,6 @@ public class CourseView : AppView
 
     public override void Dispose()
     {
-        courseStartPage?.OnWriteQuit -= WriteCancel;
         courseStartPage?.UserMenuChoice -= StartPageMenuOption;
 
         activeCoursesPage?.OnCancel -= Start;

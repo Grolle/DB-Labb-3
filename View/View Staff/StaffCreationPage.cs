@@ -45,7 +45,14 @@ public class StaffCreationPage
 
     private void ListenForInput()
     {
-        string userInput = Console.ReadLine() ?? "";
+        string userInput = (Console.ReadLine() ?? "").Trim();
+
+        if (userInput.ToLower() == "c")
+        {
+            OnCancel?.Invoke();
+            return;
+        }
+
         BuildStudent(userInput);
     }
 
@@ -80,15 +87,15 @@ public class StaffCreationPage
                 break;
             case 2:
                 if (int.TryParse(input, out int val))
-                    ValidatePositionID(val);
-                else
                 {
-                    Console.Clear();
-                    Console.WriteLine("Please type in a number as position ID.");
-                    ListenForInput();
+                    ValidatePositionID(val);
                     return;
                 }
-                break;
+
+                Console.Clear();
+                Console.WriteLine("Please type in a number as position ID.");
+                PrintOptions();
+                return;
         }
 
         step++;
@@ -103,8 +110,8 @@ public class StaffCreationPage
     #region Validators
     private static bool ValidateName(string name)
     {
-        if (string.IsNullOrEmpty(name)) return false;
-        return !int.TryParse(name, out int val);
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        return !name.Any(c => char.IsDigit(c));
     }
 
     private void ValidatePositionID(int id)
@@ -115,15 +122,16 @@ public class StaffCreationPage
 
     public void PositionIdValid(bool valid)
     {
-        if (valid) ShowConfirmation();
-        else
+        if (valid)
         {
-            step = 2;
-            Console.Clear();
-            Console.WriteLine("Position ID was not valid, please try again.");
-            OnCancel?.Invoke();
-            ListenForInput();
+            ShowConfirmation();
+            return;
         }
+
+        step = 2;
+        Console.Clear();
+        Console.WriteLine("Position ID was not valid, please try again.");
+        PrintOptions();
     }
     #endregion
 
@@ -133,9 +141,9 @@ public class StaffCreationPage
             $"Name: {staff!.FirstName + " " + staff!.LastName}",
             $"Position ID: {staff!.PositionID}",
             "",
-            "Save Student? (y/n)");
+            "Save Staff? (y/n)");
 
-        var input = Console.ReadLine() ?? "";
+        var input = (Console.ReadLine() ?? "").Trim().ToLower();
 
         if (input == "y")
         {
@@ -180,4 +188,3 @@ public class StaffCreationPage
     }
     #endregion
 }
-

@@ -22,7 +22,7 @@ public class QueryBuilder
     public static Func<IQueryable<Class>, IOrderedQueryable<Class>> QueryClassesOrdered()
     {
         Expression<Func<Class, string>> className = c => c.Name;
-        return q => q.OrderBy(className);
+        return q => q.Include(c => c.Staff).OrderBy(className);
     }
 
     public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryStudentsByClass_Ordered(int classID, bool desc, bool orderByFirstName)

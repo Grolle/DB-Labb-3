@@ -129,7 +129,7 @@ public class StaffViewService : ViewService
                 PositionData data = new()
                 {
                     ID = p.Id,
-                    Name = p.Department.Name
+                    Name = p.Position1
                 };
                 positions.Add(data);
             }

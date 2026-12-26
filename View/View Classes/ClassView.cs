@@ -22,6 +22,7 @@ public class ClassView : AppView
     public override void Awake()
     {
         classViewPage = new();
+        classViewPage.OnCancel += Start;
         classViewPage.OnWriteCancel += WriteCancel;
         classViewPage.OnFetchAllClasses += FetchAllClasses;
         classViewPage.OnSortClass += FetchSortedClass;
@@ -29,6 +30,7 @@ public class ClassView : AppView
 
     public override void Start()
     {
+        Console.Clear();
         Draw(pageHeader);
         UserInput();
     }
@@ -75,6 +77,7 @@ public class ClassView : AppView
         OnNewView = null;
         OnRequestAllClasses = null;
         OnRequestSortedClass = null;
+        classViewPage!.OnCancel -= Start;
         classViewPage!.OnWriteCancel -= WriteCancel;
         classViewPage!.OnFetchAllClasses -= FetchAllClasses;
         classViewPage!.OnSortClass -= FetchSortedClass;

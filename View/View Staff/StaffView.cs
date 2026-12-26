@@ -32,7 +32,6 @@ public class StaffView : AppView
     public override void Awake()
     {
         staffStartPage = new();
-        staffStartPage.OnWriteQuit += WriteCancel;
         staffStartPage.OnUserMenuChoice += StartMenuChoice;
 
         generalViewPage = new();
@@ -156,7 +155,6 @@ public class StaffView : AppView
 
     public override void Dispose()
     {
-        staffStartPage!.OnWriteQuit -= WriteCancel;
         staffStartPage!.OnUserMenuChoice -= StartMenuChoice;
 
         generalViewPage!.OnWriteCancel -= WriteCancel;
