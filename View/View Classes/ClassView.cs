@@ -19,6 +19,9 @@ public class ClassView : AppView
     private ClassViewPage? classViewPage;
 
 
+    /// <summary>
+    /// Creates the class view's subpage and wires its events.
+    /// </summary>
     public override void Awake()
     {
         classViewPage = new();
@@ -28,6 +31,9 @@ public class ClassView : AppView
         classViewPage.OnSortClass += FetchSortedClass;
     }
 
+    /// <summary>
+    /// Clears the screen, draws the header and shows the class menu.
+    /// </summary>
     public override void Start()
     {
         Console.Clear();
@@ -35,6 +41,9 @@ public class ClassView : AppView
         UserInput();
     }
 
+    /// <summary>
+    /// Reads the user's menu choice and starts the class list or goes back.
+    /// </summary>
     private void UserInput()
     {
         PrintUserChoices();
@@ -53,25 +62,46 @@ public class ClassView : AppView
         }
     }
 
+    /// <summary>
+    /// Prints the class menu choices.
+    /// </summary>
     private void PrintUserChoices()
     {
         Console.WriteLine("1. Print class information.");
         Console.WriteLine("2. Go back to menu.");
     }
 
+    /// <summary>
+    /// Checks that the menu choice is 1 or 2.
+    /// </summary>
     private bool ValidateInput(string input) => input == "1" || input == "2";
 
 
     #region  Data handling
+    /// <summary>
+    /// Forwards the request for all classes to the service.
+    /// </summary>
     private void FetchAllClasses() => OnRequestAllClasses?.Invoke();
 
+    /// <summary>
+    /// Forwards a request for sorted students in a class.
+    /// </summary>
     private void FetchSortedClass(EntitySorting sorting, int classID) => OnRequestSortedClass?.Invoke(sorting, classID);
 
+    /// <summary>
+    /// Sends sorted students to the class page.
+    /// </summary>
     public void ServeSortedClass(StudentViewData students) => classViewPage!.SetSortedClass(students);
 
+    /// <summary>
+    /// Sends the class list to the class page.
+    /// </summary>
     public void ServeAllClasses(ClassViewData classes) => classViewPage!.SetClasses(classes);
     #endregion
 
+    /// <summary>
+    /// Clears the view's events.
+    /// </summary>
     public override void Dispose()
     {
         OnNewView = null;

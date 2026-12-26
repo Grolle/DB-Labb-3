@@ -27,6 +27,9 @@ public class StaffDepartmentViewPage
     private DepartmentData? selectedDepartment;
 
 
+    /// <summary>
+    /// Starts the department page and shows the first prompt.
+    /// </summary>
     public void Start()
     {
         Console.Clear();
@@ -35,6 +38,9 @@ public class StaffDepartmentViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(filterPrompts[step]);
@@ -43,6 +49,9 @@ public class StaffDepartmentViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and handles cancel, department selection or waiting after display.
+    /// </summary>
     private void ListenForInput()
     {
         string input = Console.ReadLine() ?? "";
@@ -62,6 +71,9 @@ public class StaffDepartmentViewPage
         BuildPage(inputTL);
     }
 
+    /// <summary>
+    /// Handles the current step: fetch departments or fetch staff for the selected department.
+    /// </summary>
     private void BuildPage(string input)
     {
         switch (step)
@@ -90,6 +102,9 @@ public class StaffDepartmentViewPage
         }
     }
 
+    /// <summary>
+    /// Checks that the department ID exists in the fetched list.
+    /// </summary>
     private bool ValidateDepartmentID(string id)
     {
         if (int.TryParse(id, out int val))
@@ -101,6 +116,9 @@ public class StaffDepartmentViewPage
         return false;
     }
 
+    /// <summary>
+    /// Prints the departments with employee counts or an error message.
+    /// </summary>
     private void PrintDepartInformation(IReadOnlyList<DepartmentData>? departments)
     {
         if (departments == null || departments.Count == 0)
@@ -124,6 +142,9 @@ public class StaffDepartmentViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Prints the staff for the selected department.
+    /// </summary>
     private void PrintStaffByDepartment(IReadOnlyList<StaffData> staffData)
     {
         StringBuilder sb = new();
@@ -142,11 +163,21 @@ public class StaffDepartmentViewPage
     }
 
     #region Fetch Data
+    /// <summary>
+    /// Requests all departments from the service.
+    /// </summary>
     private void RequestDepartmentData() => OnFetchDepartments?.Invoke();
+
+    /// <summary>
+    /// Requests staff for a department.
+    /// </summary>
     private void RequestStaffByDepartment(int depID) => OnFetchStaffByDepartment?.Invoke(depID);
     #endregion
 
     #region Receive Data
+    /// <summary>
+    /// Receives the department list and displays it, or an error message.
+    /// </summary>
     public void SetDepartmentData(DepartmentViewData dvd)
     {
         cachedDepartmenData = dvd;
@@ -162,6 +193,9 @@ public class StaffDepartmentViewPage
 
         PrintDepartInformation(dvd.DepartmentList);
     }
+    /// <summary>
+    /// Receives the staff for a department and displays it, or an error message.
+    /// </summary>
     public void SetStaffByDepartment(StaffViewData svd)
     {
         if (svd.StatusCode != Enums.StatusCode.Success)

@@ -11,17 +11,29 @@ public abstract class ViewService() : IDisposable
     public Action<ApplicationView>? OnViewDataUpdate { get; set; }
     public Action<ApplicationDbRequest>? OnStateDataUpdate { get; set; }
 
+    /// <summary>
+    /// Clears the service's events when the service is no longer used.
+    /// </summary>
     public virtual void Dispose()
     {
         OnViewDataUpdate = null;
         OnStateDataUpdate = null;
     }
 
+    /// <summary>
+    /// Wires the service to the view that will be shown.
+    /// </summary>
     public abstract void ServeView(AppView view);
 
+    /// <summary>
+    /// Forwards a request to switch view to the controller.
+    /// </summary>
     protected virtual void OnNewView(ApplicationView view) => OnViewDataUpdate?.Invoke(view);
 
 
+    /// <summary>
+    /// Creates the correct service for the specified view.
+    /// </summary>
     public static ViewService GenerateViewService(ApplicationView appView)
     {
         return appView switch

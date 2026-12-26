@@ -39,6 +39,9 @@ public class StudentViewPage
     private bool orderByDesc;
     private IReadOnlyList<StudentClassData>? cachedStudents;
 
+    /// <summary>
+    /// Starts the student page and begins with sorting choices.
+    /// </summary>
     public void Start()
     {
         step = 0;
@@ -46,6 +49,9 @@ public class StudentViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(filterPrompts[step]);
@@ -53,6 +59,9 @@ public class StudentViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and passes it to the correct step or cancels.
+    /// </summary>
     private void ListenForInput()
     {
         string input = UserInput();
@@ -75,6 +84,9 @@ public class StudentViewPage
             SelectStudent(input);
     }
 
+    /// <summary>
+    /// Handles cancel depending on whether the user is in sorting, overview or detail view.
+    /// </summary>
     private void StudentCancel()
     {
         switch (currentViewState)
@@ -93,6 +105,9 @@ public class StudentViewPage
         }
     }
 
+    /// <summary>
+    /// Reads and normalizes the user's input.
+    /// </summary>
     private static string UserInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -101,6 +116,9 @@ public class StudentViewPage
         return userInputTL;
     }
 
+    /// <summary>
+    /// Handles the choice of sort field and sort direction.
+    /// </summary>
     private void FilterStudent(string input)
     {
         bool validated = ValidateInput(input);
@@ -135,6 +153,9 @@ public class StudentViewPage
 
     }
 
+    /// <summary>
+    /// Receives the student list, shows the overview and continues to the ID prompt.
+    /// </summary>
     public void DisplayStudents(StudentClassViewData students)
     {
         if (students.StatusCode != StatusCode.Success)
@@ -152,6 +173,9 @@ public class StudentViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Prints the overview with all students.
+    /// </summary>
     private void PrintStudentOverview()
     {
         currentViewState = StudentViewState.Overview;
@@ -164,6 +188,9 @@ public class StudentViewPage
 
         Console.WriteLine(sb.ToString());
     }
+    /// <summary>
+    /// Prints detailed information about a student.
+    /// </summary>
     private void PrintStudentDetailed(StudentClassData student)
     {
         currentViewState = StudentViewState.DetailedView;
@@ -190,6 +217,9 @@ public class StudentViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Checks that the student ID exists in the cached list and shows the detail view.
+    /// </summary>
     private void SelectStudent(string input)
     {
         bool selectedStudent;
@@ -218,14 +248,23 @@ public class StudentViewPage
         }
     }
 
+    /// <summary>
+    /// Looks up and displays details for a selected student.
+    /// </summary>
     private void DisplayStudentDetail(int studentID)
     {
         StudentClassData studentData = cachedStudents!.First(s => s.StudentID == studentID);
         PrintStudentDetailed(studentData);
     }
 
+    /// <summary>
+    /// Checks that the choice is 1 or 2.
+    /// </summary>
     private bool ValidateInput(string input) => input == "1" || input == "2";
 
+    /// <summary>
+    /// Translates the sorting choices and requests students from the service.
+    /// </summary>
     private void RequestStudents()
     {
         EntitySorting sorting;

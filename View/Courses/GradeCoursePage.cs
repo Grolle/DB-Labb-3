@@ -43,6 +43,9 @@ public class GradeCoursePage
     private int cachedStaffID;
     private int step;
 
+    /// <summary>
+    /// Resets the form and starts grading.
+    /// </summary>
     public void Start()
     {
         step = 0;
@@ -51,6 +54,9 @@ public class GradeCoursePage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(gradePrompts[step]);
@@ -58,6 +64,9 @@ public class GradeCoursePage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and cancels if the user types C.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -72,6 +81,9 @@ public class GradeCoursePage
         GradeStudent(userInput.Trim());
     }
 
+    /// <summary>
+    /// Handles one step of grading based on the current prompt.
+    /// </summary>
     private void GradeStudent(string input)
     {
         switch (step)
@@ -143,9 +155,19 @@ public class GradeCoursePage
     }
 
     #region Validators
+    /// <summary>
+    /// Checks that the grade is one of A-F.
+    /// </summary>
     private static bool ValidateGrade(string grade) => validGrades.Contains(grade);
+
+    /// <summary>
+    /// Checks that the date is valid and has the format yyyy-MM-dd.
+    /// </summary>
     private static bool ValidateGradeDate(string date) => DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
+    /// <summary>
+    /// Shows an error message and repeats the current prompt.
+    /// </summary>
     private void InvalidInput(string message)
     {
         Console.Clear();
@@ -155,6 +177,9 @@ public class GradeCoursePage
     #endregion
 
     #region Verification Callbacks
+    /// <summary>
+    /// Receives the result of the course check and continues if the course exists.
+    /// </summary>
     public void CourseIDVerified(bool verified)
     {
         if (verified)
@@ -169,6 +194,9 @@ public class GradeCoursePage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Receives the result of the student check and continues if the student exists.
+    /// </summary>
     public void StudentIDVerified(bool verified)
     {
         if (verified)
@@ -183,6 +211,9 @@ public class GradeCoursePage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Receives the result of the staff check and continues if the staff member exists.
+    /// </summary>
     public void StaffIDVerified(bool verified)
     {
         if (verified)
@@ -198,6 +229,9 @@ public class GradeCoursePage
     }
     #endregion
 
+    /// <summary>
+    /// Creates the grade data and sends it to the service.
+    /// </summary>
     private void SaveGrade()
     {
         StudentGradeSaveData saveData = new()
@@ -213,6 +247,9 @@ public class GradeCoursePage
         OnSaveGradeStudent?.Invoke(saveData);
     }
 
+    /// <summary>
+    /// Shows the result of the grade save and goes back.
+    /// </summary>
     public void GradeSaved(bool success)
     {
         if (success)

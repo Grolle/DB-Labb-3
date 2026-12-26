@@ -13,6 +13,10 @@ public class ActiveCoursesPage
     #endregion
 
     private readonly string startPrompt = "Press any button to show all active courses.";
+
+    /// <summary>
+    /// Shows a start prompt, waits for a key press and fetches active courses.
+    /// </summary>
     public void Start()
     {
         Console.Clear();
@@ -22,12 +26,18 @@ public class ActiveCoursesPage
         RequestActiveCourses();
     }
 
+    /// <summary>
+    /// Requests active courses from the service.
+    /// </summary>
     private void RequestActiveCourses()
     {
         Console.Clear();
         OnRequestActiveCourses?.Invoke();
     }
 
+    /// <summary>
+    /// Displays active courses or an error message and lets the user continue.
+    /// </summary>
     public void SetActiveCourses(ActiveCourseViewData courses)
     {
         Console.Clear();
@@ -50,12 +60,18 @@ public class ActiveCoursesPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the cancel instruction and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         OnWriteCancel?.Invoke();
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input. C cancels; otherwise the page restarts.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -67,4 +83,3 @@ public class ActiveCoursesPage
             Start();
     }
 }
-

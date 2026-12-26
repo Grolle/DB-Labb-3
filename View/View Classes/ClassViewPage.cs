@@ -37,6 +37,9 @@ public class ClassViewPage
 
     private int step;
 
+    /// <summary>
+    /// Starts the class page, waits for a key press and fetches or displays classes.
+    /// </summary>
     public void Start()
     {
         step = 0;
@@ -52,6 +55,9 @@ public class ClassViewPage
             PrintAllClasses(cachedClassData.ClassList);
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(classPrompts[step]);
@@ -60,6 +66,9 @@ public class ClassViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and handles cancel, back and step-by-step choices.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -89,6 +98,9 @@ public class ClassViewPage
         }
     }
 
+    /// <summary>
+    /// Handles one step in choosing a class and sorting.
+    /// </summary>
     private void BuildStudent(string input)
     {
         bool validated;
@@ -132,8 +144,14 @@ public class ClassViewPage
         }
     }
 
+    /// <summary>
+    /// Checks that the choice is 1 or 2.
+    /// </summary>
     private bool ValidateInput(string input) => input == "1" || input == "2";
 
+    /// <summary>
+    /// Checks that the class ID exists in the fetched class list.
+    /// </summary>
     private bool ValidateClasID(string id)
     {
         if (int.TryParse(id, out int val))
@@ -145,6 +163,9 @@ public class ClassViewPage
         return false;
     }
 
+    /// <summary>
+    /// Prints all classes and continues to the next step.
+    /// </summary>
     private void PrintAllClasses(IReadOnlyList<ClassData> classes)
     {
         StringBuilder sb = new();
@@ -159,6 +180,9 @@ public class ClassViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Translates the choices into a sorting setting and requests sorted students.
+    /// </summary>
     private void CallForSortedClass()
     {
         EntitySorting sorting;
@@ -175,6 +199,9 @@ public class ClassViewPage
         OnSortClass?.Invoke(sorting, classID);
     }
 
+    /// <summary>
+    /// Shows sorted students for a class or an error message.
+    /// </summary>
     public void SetSortedClass(StudentViewData studentData)
     {
         if (studentData.StatusCode != StatusCode.Success)
@@ -206,6 +233,9 @@ public class ClassViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Receives the class list and displays it, or an error message.
+    /// </summary>
     public void SetClasses(ClassViewData classes)
     {
         if (classes.StatusCode != StatusCode.Success)
@@ -222,6 +252,9 @@ public class ClassViewPage
         PrintAllClasses(classes.ClassList);
     }
 
+    /// <summary>
+    /// Writes the instruction for going back to class selection.
+    /// </summary>
     private void WriteBack() => Console.WriteLine("Press B to go back to class selection.");
 
 

@@ -14,10 +14,16 @@ public class StartView : AppView
         "4. Show Courses Page.",
         "5. Exit Application");
 
+    /// <summary>
+    /// The start view has no subpages to initialize.
+    /// </summary>
     public override void Awake()
     {
     }
 
+    /// <summary>
+    /// Clears the screen, shows the main menu and reads the user's choice.
+    /// </summary>
     public override void Start()
     {
         Console.Clear();
@@ -26,11 +32,17 @@ public class StartView : AppView
         ReadInput();
     }
 
+    /// <summary>
+    /// Writes a line to the console.
+    /// </summary>
     public override void Draw(string page)
     {
         Console.WriteLine(page);
     }
 
+    /// <summary>
+    /// Reads the user's menu choice and requests a switch to the correct view.
+    /// </summary>
     private void ReadInput()
     {
         string userInput = (Console.ReadLine() ?? "").Trim().ToLower();
@@ -60,6 +72,9 @@ public class StartView : AppView
     }
 
 
+    /// <summary>
+    /// Clears the view's events.
+    /// </summary>
     public override void Dispose()
     {
         OnApplicationExit = null;

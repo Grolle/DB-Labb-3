@@ -5,6 +5,11 @@ namespace Labb_3_Anropa_Databas.Data;
 public class DbReadRequest<T> : ApplicationDbRequest where T : class
 {
     public required Func<IQueryable<T>, IQueryable<T>> QueryFunc { get; init; }
+
+    /// <summary>
+    /// Runs a read query and returns the matches with status. Database errors are caught
+    /// and is returned as <see cref="StatusCode.DatabaseError"/>.
+    /// </summary>
     public override QueryResult Exectute(SchoolDBContext context)
     {
         try

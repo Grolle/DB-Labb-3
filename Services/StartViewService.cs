@@ -8,6 +8,10 @@ public class StartViewService : ViewService
 {
     public Action? OnExit;
     private StartView? startView;
+
+    /// <summary>
+    /// Wires the start view's events to the service.
+    /// </summary>
     public override void ServeView(AppView view)
     {
         if (view is not StartView) throw new FormatException("Wrong view thre buddeh!");
@@ -17,11 +21,17 @@ public class StartViewService : ViewService
         startView!.OnApplicationExit += Exit;
     }
 
+    /// <summary>
+    /// Sends a signal that the application should exit.
+    /// </summary>
     private void Exit()
     {
         OnExit?.Invoke();
     }
 
+    /// <summary>
+    /// Clears the service's events.
+    /// </summary>
     public override void Dispose()
     {
         base.Dispose();
