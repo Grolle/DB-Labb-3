@@ -20,7 +20,6 @@ public class StartView : AppView
 
     public override void Start()
     {
-        Console.Clear();
         Draw(pageHeader);
         Draw(instructions);
         ReadInput();
@@ -53,6 +52,7 @@ public class StartView : AppView
                 OnApplicationExit?.Invoke();
                 break;
             default:
+                Console.Clear();
                 Start();
                 break;
         }

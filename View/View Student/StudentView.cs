@@ -42,6 +42,7 @@ public class StudentView : AppView
 
         #region student page
         studentsPage = new();
+        studentsPage.OnCancel += Start;
         studentsPage.OnWriteCancel += WriteCancel;
         studentsPage.OnFetchStudents += FetchStudents;
         #endregion
@@ -148,6 +149,7 @@ public class StudentView : AppView
         studentStartPage?.OnWriteQuit -= WriteQuit;
         studentStartPage?.UserMenuChoice -= StartPageMenuOption;
 
+        studentsPage?.OnCancel -= Start;
         studentsPage?.OnWriteCancel -= WriteCancel;
         studentsPage?.OnFetchStudents -= FetchStudents;
 

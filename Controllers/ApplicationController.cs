@@ -39,6 +39,7 @@ public class ApplicationController
         currentView?.Dispose();
 
         currentView = AppView.GenerateAppView(appView);
+        currentView.Awake();
 
         currentViewService = ViewService.GenerateViewService(appView);
 
@@ -47,11 +48,10 @@ public class ApplicationController
 
         currentViewService.ServeView(currentView);
 
-        if(appView == ApplicationView.Start)
-        {
-            var startService = (StartViewService)currentViewService;
+        if (currentViewService is StartViewService startService)
             startService.OnExit += ExitApplication;
-        }
+
+        currentView.Start();
     }
         
     

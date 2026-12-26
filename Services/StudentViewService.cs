@@ -72,7 +72,7 @@ public class StudentViewService : ViewService
                 courses.Add(new StudentCourseData
                 {
                     Name = c.Courses.Name,
-                    Grade = c.Grade?.GradeValue.Grade ?? ""
+                    Grade = c.Grade?.GradeValue.Grade
                 });
             }
             studentData.Add(new StudentClassData
@@ -81,7 +81,7 @@ public class StudentViewService : ViewService
                 FirstName = s.FirstName,
                 LastName = s.LastName,
                 ClassName = s.Class?.Name ?? "No class",
-                RegisteredCourses = courses ?? null,
+                RegisteredCourses = courses.Count > 0 ? courses : null,
             });
         }
 

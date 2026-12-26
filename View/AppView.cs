@@ -9,10 +9,6 @@ public abstract class AppView : IDisposable
 {
 
     public Action<ApplicationView>? OnNewView;
-    public AppView()
-    {
-        Start();
-    }
 
     public abstract void Awake();
     public abstract void Start();
@@ -33,6 +29,7 @@ public abstract class AppView : IDisposable
             ApplicationView.Start => new StartView(),
             ApplicationView.Students => new StudentView(),
             ApplicationView.Classes => new ClassView(),
+            ApplicationView.Courses => new CourseView(),
             ApplicationView.Staff => new StaffView(),
             _ => throw new NotSupportedException($"{view} is not an AppView")
         };

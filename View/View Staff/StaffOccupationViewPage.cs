@@ -98,9 +98,10 @@ public class StaffOccupationViewPage
             StringBuilder sb = new();
             foreach (var s in staff.StaffList)
             {
-                sb.AppendLine();
+                sb.AppendLine($"Name : {s.FirstName} {s.LastName}, Position : {s.Position}");
             }
 
+            Console.WriteLine(sb.ToString());
             Console.WriteLine("Press any key to return to menu.");
             Console.ReadKey();
         }

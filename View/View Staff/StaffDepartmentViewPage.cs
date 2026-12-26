@@ -24,6 +24,7 @@ public class StaffDepartmentViewPage
 
     private int step;
     private DepartmentViewData? cachedDepartmenData;
+    private DepartmentData? selectedDepartment;
 
 
     public void Start()
@@ -46,14 +47,15 @@ public class StaffDepartmentViewPage
         string input = Console.ReadLine() ?? "";
         string inputTL = input.Trim().ToLower();
 
-        if (input == "c")
+        if (inputTL == "c")
         {
             OnCancel?.Invoke();
             return;
         }
-        else if(step == 2)
+        else if (step == 2)
         {
             ListenForInput();
+            return;
         }
 
         BuildPage(inputTL);
@@ -64,13 +66,17 @@ public class StaffDepartmentViewPage
         switch (step)
         {
             case 0:
+                step = 1;
                 RequestDepartmentData();
                 break;
             case 1:
                 bool success = ValidateDepartmentID(input);
                 if (success)
                 {
-                    RequestStaffByDepartment(int.Parse(input));
+                    int departmentID = int.Parse(input);
+                    selectedDepartment = cachedDepartmenData!.DepartmentList!.First(d => d.DepartmentID == departmentID);
+                    step = 2;
+                    RequestStaffByDepartment(departmentID);
                 }
                 else
                 {
@@ -81,8 +87,6 @@ public class StaffDepartmentViewPage
             default:
                 throw new Exception("we only have two steps to iterate through in this page, you shouldn¨t have ended up here.");
         }
-
-        ++step;
     }
 
     private bool ValidateDepartmentID(string id)
@@ -123,7 +127,6 @@ public class StaffDepartmentViewPage
     {
         StringBuilder sb = new();
 
-        Console.WriteLine($"Staff working at {cachedDepartmenData?.DepartmentList[0].Name}");
         foreach (var s in staffData)
         {
             sb.AppendLine($"Name {s.FirstName} {s.LastName}, Position {s.Position}");
@@ -131,6 +134,7 @@ public class StaffDepartmentViewPage
 
         string staffInformation = sb.ToString();
         Console.Clear();
+        Console.WriteLine($"Staff working at {selectedDepartment?.Name}");
         Console.WriteLine(staffInformation);
         OnWriteCancel?.Invoke();
         ListenForInput();
@@ -149,6 +153,15 @@ public class StaffDepartmentViewPage
     }
     public void SetStaffByDepartment(StaffViewData svd)
     {
+        if (svd.StatusCode != Enums.StatusCode.Success)
+        {
+            Console.Clear();
+            Console.WriteLine("No staff found for that department.");
+            step = 1;
+            PrintOptions();
+            return;
+        }
+
         PrintStaffByDepartment(svd.StaffList);
     }
     #endregion

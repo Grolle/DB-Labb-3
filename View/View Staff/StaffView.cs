@@ -1,3 +1,4 @@
+using Labb_3_Anropa_Databas.DTO;
 using Labb_3_Anropa_Databas.DTO.Positions;
 using Labb_3_Anropa_Databas.DTO.Staff_Data;
 using Labb_3_Anropa_Databas.Enums;
@@ -15,6 +16,8 @@ public class StaffView : AppView
     public Action<EntitySorting>? OnRequestSortedStaff;
     public Action? OnRequestAllStaffPositions;
     public Action<int>? OnRequestFetchStaffByPositionID;
+    public Action? OnRequestDepartments;
+    public Action<int>? OnRequestStaffByDepartment;
     public Action<StaffSaveData>? OnRequestSaveStaff;
     public Action<int>? OnRequestValidatePositionID;
     #endregion
@@ -44,6 +47,10 @@ public class StaffView : AppView
         occupationViewPage.OnFetchStaffOnPositionID += FetchStaffByPositionID;
 
         departmentViewPage = new();
+        departmentViewPage.OnCancel += Start;
+        departmentViewPage.OnWriteCancel += WriteCancel;
+        departmentViewPage.OnFetchDepartments += FetchDepartments;
+        departmentViewPage.OnFetchStaffByDepartment += FetchStaffByDepartment;
 
         createStaffPage = new();
         createStaffPage.OnCancel += Start;
@@ -96,6 +103,16 @@ public class StaffView : AppView
         OnRequestFetchStaffByPositionID?.Invoke(id);
     }
 
+    private void FetchDepartments()
+    {
+        OnRequestDepartments?.Invoke();
+    }
+
+    private void FetchStaffByDepartment(int departmentID)
+    {
+        OnRequestStaffByDepartment?.Invoke(departmentID);
+    }
+
     private void SaveStaff(StaffSaveData saveData)
     {
         OnRequestSaveStaff?.Invoke(saveData);
@@ -125,6 +142,14 @@ public class StaffView : AppView
     {
         occupationViewPage!.SetStaffOnPosition(staffViewData);
     }
+    public void SetAllDepartments(DepartmentViewData departmentViewData)
+    {
+        departmentViewPage!.SetDepartmentData(departmentViewData);
+    }
+    public void SetStaffByDepartment(StaffViewData staffViewData)
+    {
+        departmentViewPage!.SetStaffByDepartment(staffViewData);
+    }
     public void PositionIdIsValid(StatusCode statusCode) => createStaffPage!.PositionIdValid(statusCode == StatusCode.Success);
     #endregion
 
@@ -143,6 +168,11 @@ public class StaffView : AppView
         occupationViewPage!.OnFetchAllPositions -= FetchAllStaffPositions;
         occupationViewPage!.OnFetchStaffOnPositionID -= FetchStaffByPositionID;
 
+        departmentViewPage!.OnCancel -= Start;
+        departmentViewPage!.OnWriteCancel -= WriteCancel;
+        departmentViewPage!.OnFetchDepartments -= FetchDepartments;
+        departmentViewPage!.OnFetchStaffByDepartment -= FetchStaffByDepartment;
+
 
         createStaffPage!.OnCancel -= Start;
         createStaffPage!.OnWriteCancel -= WriteCancel;
@@ -153,6 +183,8 @@ public class StaffView : AppView
         OnRequestSortedStaff = null;
         OnRequestAllStaffPositions = null;
         OnRequestFetchStaffByPositionID = null;
+        OnRequestDepartments = null;
+        OnRequestStaffByDepartment = null;
         OnRequestSaveStaff = null;
         OnRequestValidatePositionID = null;
     }

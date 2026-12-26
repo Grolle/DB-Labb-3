@@ -1,5 +1,6 @@
 using System.Text;
 using Labb_3_Anropa_Databas.Data;
+using Labb_3_Anropa_Databas.DTO;
 using Labb_3_Anropa_Databas.DTO.Positions;
 using Labb_3_Anropa_Databas.DTO.Staff_Data;
 using Labb_3_Anropa_Databas.Enums;
@@ -21,6 +22,8 @@ public class StaffViewService : ViewService
         staffView.OnRequestSaveStaff += SaveStaffToDB;
         staffView.OnRequestSortedStaff += FetchSortedStaff;
         staffView.OnRequestValidatePositionID += ValidatePositionID;
+        staffView.OnRequestDepartments += FetchDepartments;
+        staffView.OnRequestStaffByDepartment += FetchStaffByDepartment;
         staffView!.OnNewView += OnNewView;
     }
 
@@ -41,7 +44,27 @@ public class StaffViewService : ViewService
         var query = QueryBuilder.QueryStaffOnPosition(positionID);
         OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
         {
-            OnDbResult = s => OnStaff((DbReadResult<Staff>)s),
+            OnDbResult = s => OnStaffOnPosition((DbReadResult<Staff>)s),
+            QueryFunc = query,
+        });
+    }
+
+    private void FetchDepartments()
+    {
+        var query = QueryBuilder.QueryAllDepartments();
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Department>
+        {
+            OnDbResult = d => OnDepartments((DbReadResult<Department>)d),
+            QueryFunc = query,
+        });
+    }
+
+    private void FetchStaffByDepartment(int departmentID)
+    {
+        var query = QueryBuilder.QueryStaffByDepartment(departmentID);
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
+        {
+            OnDbResult = s => OnStaffByDepartment((DbReadResult<Staff>)s),
             QueryFunc = query,
         });
     }
@@ -125,32 +148,83 @@ public class StaffViewService : ViewService
     }
     private void OnStaff(DbReadResult<Staff> staffresult)
     {
-        List<StaffData> staffData = [];
-        if (staffresult.StatusCode == StatusCode.Success)
+        StaffViewData viewData = new()
         {
-            foreach (var s in staffresult.ResultList)
+            StatusCode = staffresult.StatusCode,
+            StaffList = BuildStaffList(staffresult)
+        };
+
+        staffView!.SetAllStaffSorted(viewData);
+    }
+
+    private void OnStaffOnPosition(DbReadResult<Staff> staffResult)
+    {
+        StaffViewData viewData = new()
+        {
+            StatusCode = staffResult.StatusCode,
+            StaffList = BuildStaffList(staffResult)
+        };
+
+        staffView!.SetStaffOnPosition(viewData);
+    }
+    private void StaffAdded(DbWriteResult writeResult)
+    {
+        staffView!.StaffSaved(writeResult.StatusCode);
+    }
+
+    private void OnDepartments(DbReadResult<Department> departmentsResult)
+    {
+        List<DepartmentData> departments = [];
+        if (departmentsResult.StatusCode == StatusCode.Success)
+        {
+            foreach (var d in departmentsResult.ResultList)
             {
-                StaffData data = new()
+                departments.Add(new DepartmentData
+                {
+                    DepartmentID = d.Id,
+                    Name = d.Name,
+                    EmployeeCount = d.Positions.Sum(p => p.Staff.Count),
+                });
+            }
+        }
+
+        DepartmentViewData viewData = new()
+        {
+            StatusCode = departmentsResult.StatusCode,
+            DepartmentList = departments,
+        };
+
+        staffView!.SetAllDepartments(viewData);
+    }
+
+    private void OnStaffByDepartment(DbReadResult<Staff> staffResult)
+    {
+        StaffViewData viewData = new()
+        {
+            StatusCode = staffResult.StatusCode,
+            StaffList = BuildStaffList(staffResult),
+        };
+
+        staffView!.SetStaffByDepartment(viewData);
+    }
+
+    private static List<StaffData> BuildStaffList(DbReadResult<Staff> staffResult)
+    {
+        List<StaffData> staffData = [];
+        if (staffResult.StatusCode == StatusCode.Success)
+        {
+            foreach (var s in staffResult.ResultList)
+            {
+                staffData.Add(new StaffData
                 {
                     FirstName = s.FirstName,
                     LastName = s.LastName,
                     Position = s.Positions.Position1,
                     PositionID = s.PositionsId,
-                };
-                staffData.Add(data);
+                });
             }
         }
-        StaffViewData viewData = new()
-        {
-            StatusCode = staffresult.StatusCode,
-            StaffList = staffData
-        };
-
-        staffView!.SetAllStaffSorted(viewData);
-    }
-    private void StaffAdded(DbWriteResult writeResult)
-    {
-        staffView!.StaffSaved(writeResult.StatusCode);
+        return staffData;
     }
 
 

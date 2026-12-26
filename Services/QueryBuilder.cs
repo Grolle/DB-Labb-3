@@ -38,20 +38,34 @@ public class QueryBuilder
     public static Func<IQueryable<Student>, IOrderedQueryable<Student>> QueryAllStudent_Ordered(bool orderByFirstName, bool desc)
     {
         Expression<Func<Student, string>> name = s => orderByFirstName ? s.FirstName : s.LastName;
-        return q => desc ? q.OrderByDescending(name) : q.OrderBy(name);
+        return q =>
+        {
+            var students = q
+                .Include(s => s.Class)
+                .Include(s => s.StudentsCourses).ThenInclude(sc => sc.Courses)
+                .Include(s => s.StudentsCourses).ThenInclude(sc => sc.Grade).ThenInclude(g => g.GradeValue)
+                .AsNoTracking();
+            return desc ? students.OrderByDescending(name) : students.OrderBy(name);
+        };
     }
     public static Func<IQueryable<Staff>, IOrderedQueryable<Staff>> QueryAllStaffOrdered(bool firstName, bool desc)
     {
         Expression<Func<Staff, string>> name = s => firstName ? s.FirstName : s.LastName;
 
-        return s => desc ? s.OrderByDescending(name) : s.OrderBy(name);
+        return q =>
+        {
+            var staff = q.Include(s => s.Positions).AsNoTracking();
+            return desc ? staff.OrderByDescending(name) : staff.OrderBy(name);
+        };
     }
     public static Func<IQueryable<Course>, IOrderedQueryable<Course>> QueryCourseOnDateRangeAndSortAsc(DateOnly from, DateOnly to) => c => c.Where(d => d.StartDate > from && d.EndDate < to).OrderBy(d => d.StartDate);
     public static Func<IQueryable<Course>, IOrderedQueryable<Course>> QueryActiveCourses() => c => c.Where(d => d.StartDate < DateOnly.FromDateTime(DateTime.Now.Date) && d.EndDate > DateOnly.FromDateTime(DateTime.Now.Date)).OrderBy(d=>d.StartDate);
-    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffOnPosition(int positionID) => q => q.Where(s => s.PositionsId == positionID);
-    public static Func<IQueryable<Position>, IQueryable<Position>> QueryAllPositions() => p => p;
+    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffOnPosition(int positionID) => q => q.Where(s => s.PositionsId == positionID).Include(s => s.Positions).AsNoTracking();
+    public static Func<IQueryable<Position>, IQueryable<Position>> QueryAllPositions() => q => q.Include(p => p.Department).AsNoTracking();
+    public static Func<IQueryable<Department>, IQueryable<Department>> QueryAllDepartments() => q => q.Include(d => d.Positions).ThenInclude(p => p.Staff).AsNoTracking();
+    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryStaffByDepartment(int departmentID) => q => q.Where(s => s.Positions.DepartmentId == departmentID).Include(s => s.Positions).AsNoTracking();
     public static Func<IQueryable<Position>, IQueryable<Position>> QueryPositionOnID(int id) => p => p.Where(x => x.Id == id).Take(1).AsNoTracking();
-    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryAllStaff() => s => s;
+    public static Func<IQueryable<Staff>, IQueryable<Staff>> QueryAllStaff() => q => q.Include(s => s.Positions).AsNoTracking();
     public static Func<IQueryable<Class>, IQueryable<Class>> QueryClassOnID(int id) => c => c.Where(x => x.Id == id).Take(1).AsNoTracking();//skip tracking overhead since we¨re only reading the data, not going to use .SaveChange()
     public static Func<IQueryable<Student>, IQueryable<Student>> QueryStudentOnID(int id) => q => q.Where(s => s.Id == id).Take(1).AsNoTracking();
     public static Func<IQueryable<Course>, IQueryable<Course>> QueryCourseOnID(int id) => q => q.Where(c => c.Id == id).Take(1).AsNoTracking();

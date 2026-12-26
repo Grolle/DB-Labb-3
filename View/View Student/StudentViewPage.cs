@@ -32,7 +32,7 @@ public class StudentViewPage
         "2. Order by descending"),
         string.Join(Environment.NewLine,
         "Menu Options",
-        "Type in student ID")
+        "Type in student ID for more information.")
     ];
 
     private bool sortOnFirstName;
@@ -60,19 +60,19 @@ public class StudentViewPage
         if (input == "c")
         {
             StudentCancel();
+            return;
         }
-        else
-        {
-            if (currentViewState == StudentViewState.DetailedView) //at detailed view we only allow cancel
-            {
-                ListenForInput();
-            }
 
-            if (step < 2)
-                FilterStudent(input);
-            else
-                SelectStudent(input);
+        if (currentViewState == StudentViewState.DetailedView) //at detailed view we only allow cancel
+        {
+            ListenForInput();
+            return;
         }
+
+        if (step < 2)
+            FilterStudent(input);
+        else
+            SelectStudent(input);
     }
 
     private void StudentCancel()
@@ -88,7 +88,7 @@ public class StudentViewPage
             case StudentViewState.DetailedView:
                 step = 2;
                 PrintStudentOverview();
-                ListenForInput();
+                PrintOptions();
                 break;
         }
     }
@@ -125,7 +125,7 @@ public class StudentViewPage
 
         step++;
 
-        if (step < filterPrompts.Length)
+        if (step < 2)
         {
             Console.Clear();
             PrintOptions();
@@ -139,7 +139,6 @@ public class StudentViewPage
     {
         cachedStudents = students.Students;
         PrintStudentOverview();
-        step++;
         PrintOptions();
     }
 
@@ -152,6 +151,8 @@ public class StudentViewPage
         {
             sb.AppendLine($"ID {student.StudentID}, First name {student.FirstName}, Last name {student.LastName}");
         }
+
+        Console.WriteLine(sb.ToString());
     }
     private void PrintStudentDetailed(StudentClassData student)
     {

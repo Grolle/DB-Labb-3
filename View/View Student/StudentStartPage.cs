@@ -20,7 +20,6 @@ public class StudentStartPage
         while (true)
         {
             Console.WriteLine(pageInstructions);
-            OnWriteQuit?.Invoke();
 
             answer = Console.ReadLine() ?? "";
 
