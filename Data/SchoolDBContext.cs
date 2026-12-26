@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Labb_3_Anropa_Databas.Models;
 using Microsoft.EntityFrameworkCore;
@@ -7,10 +7,16 @@ namespace Labb_3_Anropa_Databas.Data;
 
 public partial class SchoolDBContext : DbContext
 {
+    /// <summary>
+    /// Empty constructor used when the DbContext is created without options.
+    /// </summary>
     public SchoolDBContext()
     {
     }
 
+    /// <summary>
+    /// Creates a DbContext with the specified options.
+    /// </summary>
     public SchoolDBContext(DbContextOptions<SchoolDBContext> options)
         : base(options)
     {
@@ -36,10 +42,16 @@ public partial class SchoolDBContext : DbContext
 
     public virtual DbSet<StudentsCourse> StudentsCourses { get; set; }
 
+    /// <summary>
+    /// Configures the connection to the SQL Server database.
+    /// </summary>
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseSqlServer("Data Source=localhost;Database = SchoolDB; Integrated Security=True;Encrypt=True;TrustServerCertificate=True;");
 
+    /// <summary>
+    /// Maps the models to the database's tables, keys and relationships.
+    /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Class>(entity =>
@@ -198,5 +210,8 @@ public partial class SchoolDBContext : DbContext
         OnModelCreatingPartial(modelBuilder);
     }
 
+    /// <summary>
+    /// Hook for additional model configuration in another partial file.
+    /// </summary>
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

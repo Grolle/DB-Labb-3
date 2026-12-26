@@ -28,6 +28,9 @@ public class StaffCreationPage
     private int step;
     private StaffData staff;
 
+    /// <summary>
+    /// Resets the form and starts creating a new staff member.
+    /// </summary>
     public void Start()
     {
         step = 0;
@@ -35,6 +38,9 @@ public class StaffCreationPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(creationPrompts[step]);
@@ -43,6 +49,9 @@ public class StaffCreationPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and cancels if the user types C.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = (Console.ReadLine() ?? "").Trim();
@@ -56,6 +65,9 @@ public class StaffCreationPage
         BuildStudent(userInput);
     }
 
+    /// <summary>
+    /// Handles one step of the staff creation form.
+    /// </summary>
     private void BuildStudent(string input)
     {
         bool validated;
@@ -108,18 +120,27 @@ public class StaffCreationPage
     }
 
     #region Validators
+    /// <summary>
+    /// Checks that the name is not empty and contains no digits.
+    /// </summary>
     private static bool ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return false;
         return !name.Any(c => char.IsDigit(c));
     }
 
+    /// <summary>
+    /// Stores the selected position ID and sends it for validation.
+    /// </summary>
     private void ValidatePositionID(int id)
     {
         staff.PositionID = id;
         OnValidatePositionID?.Invoke(id);
     }
 
+    /// <summary>
+    /// Receives the result of the position check and continues or asks for a new ID.
+    /// </summary>
     public void PositionIdValid(bool valid)
     {
         if (valid)
@@ -135,6 +156,9 @@ public class StaffCreationPage
     }
     #endregion
 
+    /// <summary>
+    /// Shows a summary and lets the user save or cancel.
+    /// </summary>
     private void ShowConfirmation()
     {
         string summary = string.Join(Environment.NewLine,
@@ -173,6 +197,9 @@ public class StaffCreationPage
     #endregion
 
     #region Receieve Data
+    /// <summary>
+    /// Shows the result of the save and returns to the menu.
+    /// </summary>
     public void StaffAdded(bool success)
     {
         if (success)

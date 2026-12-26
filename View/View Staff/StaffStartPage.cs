@@ -16,6 +16,9 @@ public class StaffStartPage
         "5. Quit to main menu."
     );
 
+    /// <summary>
+    /// Shows the staff menu and reads the user's menu choice.
+    /// </summary>
     public void Start()
     {
         string answer;
@@ -37,6 +40,9 @@ public class StaffStartPage
         OnUserMenuChoice?.Invoke(answer);
     }
 
+    /// <summary>
+    /// Checks that the menu choice is one of the allowed options.
+    /// </summary>
     private static bool Validate(string input)
     {
         return input == "1" || input == "2" || input == "3" || input == "4" || input == "5";

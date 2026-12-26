@@ -9,6 +9,10 @@ public class DbWriteRequest<T> : ApplicationDbRequest where T : class
     public required T Data { get; init; }
     public required DBInteractionType InteractionType { get; init; }
 
+    /// <summary>
+    /// Performs a create, update or delete operation, saves the changes and
+    /// returns status. Database errors are translated to status codes.
+    /// </summary>
     public override QueryResult Exectute(SchoolDBContext context)
     {
         try

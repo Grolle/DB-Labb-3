@@ -11,6 +11,9 @@ public class StudentViewService : ViewService
 {
     private StudentView? studentView;
 
+    /// <summary>
+    /// Wires the student view's events to the service.
+    /// </summary>
     public override void ServeView(AppView view)
     {
         if (view is not StudentView) throw new FormatException("Expecting a StudentView");
@@ -23,6 +26,9 @@ public class StudentViewService : ViewService
         studentView!.OnNewView += OnNewView;
     }
 
+    /// <summary>
+    /// Creates and saves a new student in the database.
+    /// </summary>
     private void AddStudent(StudentSaveData studentData)
     {
         Student student = new()
@@ -40,6 +46,9 @@ public class StudentViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Checks whether a class with the specified ID exists.
+    /// </summary>
     private void CheckOnClassID(int id)
     {
         var query = QueryBuilder.QueryClassOnID(id);
@@ -49,6 +58,9 @@ public class StudentViewService : ViewService
             QueryFunc = query,
         });
     }
+    /// <summary>
+    /// Fetches all students with the specified sorting.
+    /// </summary>
     private void FetchAllStudents(EntitySorting sorting)
     {
         var sort = EntitySortingHelper.EvaluateSorting(sorting);
@@ -60,6 +72,9 @@ public class StudentViewService : ViewService
             QueryFunc = query,
         });
     }
+    /// <summary>
+    /// Builds the combined student list with class, courses and grades.
+    /// </summary>
     private void AllStudents(DbReadResult<Student> students)
     {
         List<StudentClassData> studentData = [];
@@ -94,11 +109,17 @@ public class StudentViewService : ViewService
         studentView!.AllStudents(viewData);
     }
 
+    /// <summary>
+    /// Sends the result of the student save to the student view.
+    /// </summary>
     private void StudentAdded(DbWriteResult studentWriteResult)
     {
         studentView!.StudentSaved(studentWriteResult.StatusCode);
     }
 
+    /// <summary>
+    /// Sends the result of the class check to the student view.
+    /// </summary>
     private void ClassOnId(DbReadResult<Class> studentResult)
     {
         studentView!.OnClassIdExist(studentResult.StatusCode);

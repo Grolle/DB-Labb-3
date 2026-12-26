@@ -32,6 +32,9 @@ public class StudentCreationPage
 
     private StudentData? student;
 
+    /// <summary>
+    /// Resets the form and starts creating a new student.
+    /// </summary>
     public void Start()
     {
         step = 0;
@@ -40,6 +43,9 @@ public class StudentCreationPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(creationPrompts[step]);
@@ -48,6 +54,9 @@ public class StudentCreationPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and cancels if the user types C.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = (Console.ReadLine() ?? "").Trim();
@@ -61,6 +70,9 @@ public class StudentCreationPage
         BuildStudent(userInput);
     }
 
+    /// <summary>
+    /// Handles one step of the student creation form.
+    /// </summary>
     private void BuildStudent(string input)
     {
         bool validated;
@@ -127,15 +139,24 @@ public class StudentCreationPage
     }
 
     #region Validators
+    /// <summary>
+    /// Checks that the name is not empty and contains no digits.
+    /// </summary>
     private bool ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return false;
         return !name.Any(c => char.IsDigit(c));
     }
+    /// <summary>
+    /// Checks that the personal identity number has the format YYMMDD-XXXX or YYYYMMDD-XXXX.
+    /// </summary>
     private bool ValidateIdNumber(string id)
     {
         return Regex.IsMatch(id, @"^(\d{6}-\d{4}|\d{8}-\d{4})$");
     }
+    /// <summary>
+    /// Receives the result of the class check and continues or asks for a new ID.
+    /// </summary>
     public void ClassIdIsValid(bool isValid)
     {
         if (isValid)
@@ -153,6 +174,9 @@ public class StudentCreationPage
     }
     #endregion
 
+    /// <summary>
+    /// Shows the result of the save and returns to the menu.
+    /// </summary>
     public void StudentAdded(bool success)
     {
         if (success)
@@ -165,6 +189,9 @@ public class StudentCreationPage
         OnCancel?.Invoke();
     }
 
+    /// <summary>
+    /// Shows a summary and lets the user save or cancel.
+    /// </summary>
     private void ShowConfirmation()
     {
         string summary = string.Join(Environment.NewLine,

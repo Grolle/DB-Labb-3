@@ -10,6 +10,10 @@ public enum EntitySorting
 
 public static class EntitySortingHelper
 {
+    /// <summary>
+    /// Translates a sorting setting into whether to sort by first name
+    /// and whether it should be ascending.
+    /// </summary>
     public static (bool,bool) EvaluateSorting(EntitySorting sorting)
     {
         bool sortFirstName, asc;

@@ -12,6 +12,9 @@ public class CoursesViewService : ViewService
 {
     private CourseView? courseView;
 
+    /// <summary>
+    /// Wires the course view's events to the service.
+    /// </summary>
     public override void ServeView(AppView view)
     {
         if (view is not CourseView) throw new ArgumentException("Wrong view buddeh");
@@ -25,6 +28,9 @@ public class CoursesViewService : ViewService
         courseView!.OnNewView += OnNewView;
     }
 
+    /// <summary>
+    /// Requests that active courses be fetched.
+    /// </summary>
     private void RequestActiveCourses()
     {
         var query = QueryBuilder.QueryActiveCourses();
@@ -35,6 +41,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Builds the active course list and sends it to the course view.
+    /// </summary>
     private void ActiveCourses(DbReadResult<Course> dbReadResult)
     {
         List<ActiveCourseData> courseData = [];
@@ -61,6 +70,9 @@ public class CoursesViewService : ViewService
     }
 
     #region Verification
+    /// <summary>
+    /// Checks whether a course with the specified ID exists.
+    /// </summary>
     private void CheckCourseID(int id)
     {
         var query = QueryBuilder.QueryCourseOnID(id);
@@ -71,6 +83,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Checks whether a student with the specified ID exists.
+    /// </summary>
     private void CheckStudentID(int id)
     {
         var query = QueryBuilder.QueryStudentOnID(id);
@@ -81,6 +96,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Checks whether a staff member with the specified ID exists.
+    /// </summary>
     private void CheckStaffID(int id)
     {
         var query = QueryBuilder.QueryStaffOnID(id);
@@ -91,12 +109,26 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Sends the result of the course check to the course view.
+    /// </summary>
     private void CourseIDChecked(DbReadResult<Course> dbReadResult) => courseView!.OnCourseIDVerified(dbReadResult.StatusCode == StatusCode.Success);
+
+    /// <summary>
+    /// Sends the result of the student check to the course view.
+    /// </summary>
     private void StudentIDChecked(DbReadResult<Student> dbReadResult) => courseView!.OnStudentIDVerified(dbReadResult.StatusCode == StatusCode.Success);
+
+    /// <summary>
+    /// Sends the result of the staff check to the course view.
+    /// </summary>
     private void StaffIDChecked(DbReadResult<Staff> dbReadResult) => courseView!.OnStaffIDVerified(dbReadResult.StatusCode == StatusCode.Success);
     #endregion
 
     #region Grading
+    /// <summary>
+    /// Starts grading by looking up the student's course link.
+    /// </summary>
     private void GradeStudent(StudentGradeSaveData data)
     {
         var query = QueryBuilder.QueryStudentsCourseOnStudentAndCourse(data.StudentID, data.CoursesID);
@@ -107,6 +139,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Continues grading once the student's course link has been found.
+    /// </summary>
     private void FindStudentToGrade(DbReadResult<StudentsCourse> dbReadResult, StudentGradeSaveData gradeData)
     {
         if (dbReadResult.StatusCode != StatusCode.Success)
@@ -124,6 +159,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Continues grading once the grade value has been found.
+    /// </summary>
     private void GradeValueFound(DbReadResult<GradeValue> dbReadResult, StudentGradeSaveData gradeData, StudentsCourse studentsCourse)
     {
         if (dbReadResult.StatusCode != StatusCode.Success)
@@ -141,6 +179,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Creates or updates the grade for the student's course.
+    /// </summary>
     private void SaveGrade(DbReadResult<Grade> dbReadResult, StudentGradeSaveData gradeData, StudentsCourse studentsCourse, GradeValue gradeValue)
     {
         bool gradeExists = dbReadResult.StatusCode == StatusCode.Success;
@@ -164,6 +205,9 @@ public class CoursesViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Sends the result of the grade save to the course view.
+    /// </summary>
     private void GradeSaved(DbWriteResult dbWriteResult)
     {
         courseView!.OnGradeSaved(dbWriteResult.StatusCode == StatusCode.Success);

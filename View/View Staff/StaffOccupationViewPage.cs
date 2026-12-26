@@ -19,16 +19,25 @@ public class StaffOccupationViewPage
 
     private PositionViewData? positionViewData;
 
+    /// <summary>
+    /// Starts the page by fetching all positions.
+    /// </summary>
     public void Start()
     {
         FetchAllPositions();
     }
 
+    /// <summary>
+    /// Requests all positions from the service.
+    /// </summary>
     private void FetchAllPositions()
     {
         OnFetchAllPositions?.Invoke();
     }
 
+    /// <summary>
+    /// Shows the instruction, positions and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(occupationInstruction);
@@ -37,6 +46,9 @@ public class StaffOccupationViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and cancels or validates a position ID.
+    /// </summary>
     private void ListenForInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -51,6 +63,9 @@ public class StaffOccupationViewPage
         CheckPositionID(inputTL);
     }
 
+    /// <summary>
+    /// Prints all positions with ID and name.
+    /// </summary>
     private void PrintPositions()
     {
         StringBuilder sb = new();
@@ -63,6 +78,9 @@ public class StaffOccupationViewPage
         Console.WriteLine(info);
     }
 
+    /// <summary>
+    /// Checks that the position ID exists and requests staff for the position.
+    /// </summary>
     private void CheckPositionID(string id)
     {
         if (int.TryParse(id, out int val))
@@ -84,11 +102,17 @@ public class StaffOccupationViewPage
         }
     }
 
+    /// <summary>
+    /// Requests staff for a position.
+    /// </summary>
     private void FetchStaffByPositionID(int id)
     {
         OnFetchStaffOnPositionID?.Invoke(id);
     }
 
+    /// <summary>
+    /// Shows the staff for a position or an error message.
+    /// </summary>
     public void SetStaffOnPosition(StaffViewData staff)
     {
         if (staff.StatusCode == Enums.StatusCode.Success)
@@ -114,6 +138,9 @@ public class StaffOccupationViewPage
         PrintOptions();
     }
 
+    /// <summary>
+    /// Receives the positions and displays them, or an error message.
+    /// </summary>
     public void SetAllPositions(PositionViewData positions)
     {
         positionViewData = positions;

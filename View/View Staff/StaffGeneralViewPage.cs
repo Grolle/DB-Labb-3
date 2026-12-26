@@ -29,12 +29,18 @@ public class StaffGeneralViewPage
     private bool orderByDesc;
 
 
+    /// <summary>
+    /// Starts the general staff view with sorting choices.
+    /// </summary>
     public void Start()
     {
         step = 0;
         PrintOptions();
     }
 
+    /// <summary>
+    /// Shows the current prompt and reads the user's input.
+    /// </summary>
     private void PrintOptions()
     {
         Console.WriteLine(filterPrompts[step]);
@@ -42,6 +48,9 @@ public class StaffGeneralViewPage
         ListenForInput();
     }
 
+    /// <summary>
+    /// Reads input and handles cancel or sorting choices.
+    /// </summary>
     private void ListenForInput()
     {
         string input = UserInput();
@@ -62,6 +71,9 @@ public class StaffGeneralViewPage
         }
     }
 
+    /// <summary>
+    /// Handles the choice of sort field and sort direction.
+    /// </summary>
     private void FilterStaff(string input)
     {
         bool validated = ValidateInput(input);
@@ -96,6 +108,9 @@ public class StaffGeneralViewPage
 
     }
     #region Data requests
+    /// <summary>
+    /// Translates the sorting choices and requests sorted staff.
+    /// </summary>
     private void RequestStaff()
     {
         EntitySorting sorting;
@@ -114,6 +129,9 @@ public class StaffGeneralViewPage
     #endregion
 
     #region Data Receive
+    /// <summary>
+    /// Shows the staff list and waits for a key press before returning to the menu.
+    /// </summary>
     public void DisplayStaff(StaffViewData staff)
     {
         if (staff.StatusCode != StatusCode.Success)
@@ -140,6 +158,9 @@ public class StaffGeneralViewPage
     }
     #endregion
 
+    /// <summary>
+    /// Reads and normalizes the user's input.
+    /// </summary>
     private static string UserInput()
     {
         string userInput = Console.ReadLine() ?? "";
@@ -148,6 +169,9 @@ public class StaffGeneralViewPage
         return userInputTL;
     }
 
+    /// <summary>
+    /// Checks that the choice is 1 or 2.
+    /// </summary>
     private static bool ValidateInput(string input) => input == "1" || input == "2";
 
 

@@ -11,6 +11,9 @@ public class ClassViewService : ViewService
 {
     private ClassView? classView;
 
+    /// <summary>
+    /// Wires the class view's events to the service.
+    /// </summary>
     public override void ServeView(AppView view)
     {
         if (view is not ClassView) throw new FormatException("Wrong view thre buddeh!");
@@ -22,6 +25,9 @@ public class ClassViewService : ViewService
     }
 
     #region Fetch DB Data
+    /// <summary>
+    /// Fetches all classes from the database.
+    /// </summary>
     private void FetchAllClasses()
     {
         var queryFunc = QueryBuilder.QueryClassesOrdered();
@@ -31,6 +37,9 @@ public class ClassViewService : ViewService
             QueryFunc = queryFunc,
         });
     }
+    /// <summary>
+    /// Fetches students for a class with the specified sorting.
+    /// </summary>
     private void FetchStudents(EntitySorting entitySorting, int classID)
     {
         var sortingRules = EntitySortingHelper.EvaluateSorting(entitySorting);
@@ -44,6 +53,9 @@ public class ClassViewService : ViewService
     #endregion
 
     #region DB callback
+    /// <summary>
+    /// Builds the student list and sends it to the class view.
+    /// </summary>
     private void Students(DbReadResult<Student> studentResult)
     {
         List<StudentData> studentList = [];
@@ -65,6 +77,9 @@ public class ClassViewService : ViewService
         classView!.ServeSortedClass(viewData);
     }
 
+    /// <summary>
+    /// Builds the class list with the teacher's name and sends it to the class view.
+    /// </summary>
     private void AllClasses(DbReadResult<Class> allClasses)
     {
         List<ClassData> classData = [];

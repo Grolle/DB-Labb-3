@@ -21,6 +21,9 @@ public class CourseView : AppView
     private ActiveCoursesPage? activeCoursesPage;
     private GradeCoursePage? gradeCoursePage;
 
+    /// <summary>
+    /// Creates the course view's subpages and wires their events.
+    /// </summary>
     public override void Awake()
     {
         courseStartPage = new();
@@ -40,6 +43,9 @@ public class CourseView : AppView
         gradeCoursePage.OnSaveGradeStudent += SaveGradeStudent;
     }
 
+    /// <summary>
+    /// Clears the screen, draws the header and starts the course menu.
+    /// </summary>
     public override void Start()
     {
         Console.Clear();
@@ -47,6 +53,9 @@ public class CourseView : AppView
         courseStartPage!.Start();
     }
 
+    /// <summary>
+    /// Handles the user's choice in the course menu.
+    /// </summary>
     private void StartPageMenuOption(string menuOption)
     {
         switch (menuOption)
@@ -65,58 +74,91 @@ public class CourseView : AppView
         }
     }
 
+    /// <summary>
+    /// Forwards the request for active courses to the service.
+    /// </summary>
     private void RequestActiveCourses()
     {
         OnRequestActiveCourses?.Invoke();
     }
 
+    /// <summary>
+    /// Sends active courses to the page that displays them.
+    /// </summary>
     public void OnActiveCourses(ActiveCourseViewData courses)
     {
         activeCoursesPage?.SetActiveCourses(courses);
     }
 
     #region Grade page callbacks
+    /// <summary>
+    /// Forwards a course check to the service.
+    /// </summary>
     private void CheckCourseID(int courseID)
     {
         OnCheckCourseID?.Invoke(courseID);
     }
 
+    /// <summary>
+    /// Forwards a student check to the service.
+    /// </summary>
     private void CheckStudentID(int studentID)
     {
         OnCheckStudentID?.Invoke(studentID);
     }
 
+    /// <summary>
+    /// Forwards a staff check to the service.
+    /// </summary>
     private void CheckStaffID(int staffID)
     {
         OnCheckStaffID?.Invoke(staffID);
     }
 
+    /// <summary>
+    /// Forwards grade data to the service for saving.
+    /// </summary>
     private void SaveGradeStudent(StudentGradeSaveData saveData)
     {
         OnSaveGradeStudent?.Invoke(saveData);
     }
 
+    /// <summary>
+    /// Sends the result of the course check to the grade page.
+    /// </summary>
     public void OnCourseIDVerified(bool verified)
     {
         gradeCoursePage?.CourseIDVerified(verified);
     }
 
+    /// <summary>
+    /// Sends the result of the student check to the grade page.
+    /// </summary>
     public void OnStudentIDVerified(bool verified)
     {
         gradeCoursePage?.StudentIDVerified(verified);
     }
 
+    /// <summary>
+    /// Sends the result of the staff check to the grade page.
+    /// </summary>
     public void OnStaffIDVerified(bool verified)
     {
         gradeCoursePage?.StaffIDVerified(verified);
     }
 
+    /// <summary>
+    /// Sends the result of the grade save to the grade page.
+    /// </summary>
     public void OnGradeSaved(bool success)
     {
         gradeCoursePage?.GradeSaved(success);
     }
     #endregion
 
+    /// <summary>
+    /// Clears the view's events.
+    /// </summary>
     public override void Dispose()
     {
         courseStartPage?.UserMenuChoice -= StartPageMenuOption;

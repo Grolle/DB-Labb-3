@@ -12,6 +12,10 @@ namespace Labb_3_Anropa_Databas.Services;
 public class StaffViewService : ViewService
 {
     private StaffView? staffView;
+
+    /// <summary>
+    /// Wires the staff view's events to the service.
+    /// </summary>
     public override void ServeView(AppView view)
     {
         if (view is not StaffView) throw new ArgumentException("Not correct view!");
@@ -27,9 +31,15 @@ public class StaffViewService : ViewService
         staffView!.OnNewView += OnNewView;
     }
 
+    /// <summary>
+    /// Fetches all positions and sends them to the staff view.
+    /// </summary>
     private void FetchAllCategories() => FetchAllCategories(OnAllCategories);
 
     #region DB Calls
+    /// <summary>
+    /// Fetches all positions and sends the result to the specified receiver.
+    /// </summary>
     private void FetchAllCategories(Action<DbReadResult<Position>> receiver)
     {
         var query = QueryBuilder.QueryAllPositions();
@@ -39,6 +49,9 @@ public class StaffViewService : ViewService
             QueryFunc = query,
         });
     }
+    /// <summary>
+    /// Fetches staff for a position.
+    /// </summary>
     private void FetchAllEmployeesOnPosition(int positionID)
     {
         var query = QueryBuilder.QueryStaffOnPosition(positionID);
@@ -49,6 +62,9 @@ public class StaffViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Fetches all departments with employee counts.
+    /// </summary>
     private void FetchDepartments()
     {
         var query = QueryBuilder.QueryAllDepartments();
@@ -59,6 +75,9 @@ public class StaffViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Fetches staff in a department.
+    /// </summary>
     private void FetchStaffByDepartment(int departmentID)
     {
         var query = QueryBuilder.QueryStaffByDepartment(departmentID);
@@ -69,6 +88,9 @@ public class StaffViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Fetches all staff.
+    /// </summary>
     private void FetchAllEmployees()
     {
         var query = QueryBuilder.QueryAllStaff();
@@ -78,6 +100,9 @@ public class StaffViewService : ViewService
             QueryFunc = query,
         });
     }
+    /// <summary>
+    /// Saves a new staff member in the database.
+    /// </summary>
     private void SaveStaffToDB(StaffSaveData staffData)
     {
         Staff staff = new()
@@ -95,6 +120,9 @@ public class StaffViewService : ViewService
         });
     }
 
+    /// <summary>
+    /// Fetches all staff with the specified sorting.
+    /// </summary>
     private void FetchSortedStaff(EntitySorting sorting)
     {
         var sort = EntitySortingHelper.EvaluateSorting(sorting);
@@ -107,6 +135,9 @@ public class StaffViewService : ViewService
         });
     }
     
+    /// <summary>
+    /// Checks whether a position with the specified ID exists.
+    /// </summary>
     private void ValidatePositionID(int positionID)
     {
         var query = QueryBuilder.QueryPositionOnID(positionID);
@@ -119,6 +150,9 @@ public class StaffViewService : ViewService
     #endregion
 
     #region DB Returns
+    /// <summary>
+    /// Builds the position list and sends it to the staff view.
+    /// </summary>
     private void OnAllCategories(DbReadResult<Position> positionsResult)
     {
         List<PositionData> positions = [];
@@ -142,10 +176,16 @@ public class StaffViewService : ViewService
 
         staffView!.SetAllPositions(viewData);
     }
+    /// <summary>
+    /// Sends the result of the position check to the staff view.
+    /// </summary>
     private void PositionOnIdResult(DbReadResult<Position> positionsResult)
     {
         staffView!.PositionIdIsValid(positionsResult.StatusCode);
     }
+    /// <summary>
+    /// Builds the staff list and sends it to the general staff view.
+    /// </summary>
     private void OnStaff(DbReadResult<Staff> staffresult)
     {
         StaffViewData viewData = new()
@@ -157,6 +197,9 @@ public class StaffViewService : ViewService
         staffView!.SetAllStaffSorted(viewData);
     }
 
+    /// <summary>
+    /// Builds the staff list and sends it to the view for filtering by position.
+    /// </summary>
     private void OnStaffOnPosition(DbReadResult<Staff> staffResult)
     {
         StaffViewData viewData = new()
@@ -167,11 +210,17 @@ public class StaffViewService : ViewService
 
         staffView!.SetStaffOnPosition(viewData);
     }
+    /// <summary>
+    /// Sends the result of the staff save to the staff view.
+    /// </summary>
     private void StaffAdded(DbWriteResult writeResult)
     {
         staffView!.StaffSaved(writeResult.StatusCode);
     }
 
+    /// <summary>
+    /// Builds the department list with employee counts and sends it to the staff view.
+    /// </summary>
     private void OnDepartments(DbReadResult<Department> departmentsResult)
     {
         List<DepartmentData> departments = [];
@@ -197,6 +246,9 @@ public class StaffViewService : ViewService
         staffView!.SetAllDepartments(viewData);
     }
 
+    /// <summary>
+    /// Builds the staff list for a department and sends it to the staff view.
+    /// </summary>
     private void OnStaffByDepartment(DbReadResult<Staff> staffResult)
     {
         StaffViewData viewData = new()
@@ -208,6 +260,9 @@ public class StaffViewService : ViewService
         staffView!.SetStaffByDepartment(viewData);
     }
 
+    /// <summary>
+    /// Maps the database's staff rows to DTO objects.
+    /// </summary>
     private static List<StaffData> BuildStaffList(DbReadResult<Staff> staffResult)
     {
         List<StaffData> staffData = [];

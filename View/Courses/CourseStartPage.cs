@@ -12,6 +12,9 @@ public class CourseStartPage
         "2. Grade student",
         "3. Go to start menu.");
 
+    /// <summary>
+    /// Shows the course menu and reads the user's menu choice.
+    /// </summary>
     public void Start()
     {
         string answer;
@@ -32,6 +35,9 @@ public class CourseStartPage
         UserMenuChoice?.Invoke(answer);
     }
 
+    /// <summary>
+    /// Checks that the menu choice is one of the allowed options.
+    /// </summary>
     private static bool Validate(string input)
     {
         return input == "1" || input == "2" || input == "3";

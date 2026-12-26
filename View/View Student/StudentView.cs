@@ -32,6 +32,9 @@ public class StudentView : AppView
 
     private PageViewState currentViewDataState;
 
+    /// <summary>
+    /// Creates the student view's subpages and wires their events.
+    /// </summary>
     public override void Awake()
     {
         #region start page
@@ -55,6 +58,9 @@ public class StudentView : AppView
         #endregion
     }
 
+    /// <summary>
+    /// Clears the screen, draws the header and starts the student menu.
+    /// </summary>
     public override void Start()
     {
         Console.Clear();
@@ -63,6 +69,9 @@ public class StudentView : AppView
     }
 
     #region Start page callbacks
+    /// <summary>
+    /// Handles the user's choice in the student menu.
+    /// </summary>
     private void StartPageMenuOption(string menuOption)
     {
         switch (menuOption)
@@ -83,17 +92,26 @@ public class StudentView : AppView
     #endregion
 
     #region Create page callbacks
+    /// <summary>
+    /// Forwards a class check to the service.
+    /// </summary>
     private void CheckClassID(int id)
     {
         currentViewDataState = PageViewState.ConfirmClassID;
         OnCheckClassID?.Invoke(id);
     }
 
+    /// <summary>
+    /// Cancels the creation page and returns to the student menu.
+    /// </summary>
     private void PageCancel()
     {
         Start();
     }
 
+    /// <summary>
+    /// Forwards a new student to the service for saving.
+    /// </summary>
     private void SaveStudent(StudentSaveData student)
     {
         currentViewDataState = PageViewState.SaveStudentConfirmation;
@@ -104,11 +122,17 @@ public class StudentView : AppView
     #endregion
 
     #region Student page callbacks
+    /// <summary>
+    /// Sends the result of the class check to the creation page.
+    /// </summary>
     private void ConfirmClassID(bool confirm)
     {
         createStudentPage?.ClassIdIsValid(confirm);
     }
 
+    /// <summary>
+    /// Forwards a request for students with the specified sorting.
+    /// </summary>
     private void FetchStudents(EntitySorting studentSorting)
     {
         currentViewDataState = PageViewState.StudentData;
@@ -119,8 +143,19 @@ public class StudentView : AppView
     #endregion
 
     #region Backend callsbacks
+    /// <summary>
+    /// Sends the student list to the student page.
+    /// </summary>
     public void AllStudents(StudentClassViewData students) => studentsPage!.DisplayStudents(students);
+
+    /// <summary>
+    /// Sends the result of the student save to the creation page.
+    /// </summary>
     public void StudentSaved(StatusCode statusCode) => createStudentPage!.StudentAdded(statusCode == StatusCode.Success);
+
+    /// <summary>
+    /// Handles generic view results based on the current view state.
+    /// </summary>
     public void OnApplicationViewData(ApplicationViewData applicationViewData)
     {
         switch (currentViewDataState)
@@ -136,6 +171,9 @@ public class StudentView : AppView
         }
     }
 
+    /// <summary>
+    /// Sends the result of the class check to the creation page.
+    /// </summary>
     public void OnClassIdExist(StatusCode statusCode)
     {
         createStudentPage!.ClassIdIsValid(statusCode == StatusCode.Success);
@@ -143,6 +181,9 @@ public class StudentView : AppView
     #endregion
 
     //clear out the events
+    /// <summary>
+    /// Clears the view's events.
+    /// </summary>
     public override void Dispose()
     {
         studentStartPage?.UserMenuChoice -= StartPageMenuOption;
