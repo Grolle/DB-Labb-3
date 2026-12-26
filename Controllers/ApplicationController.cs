@@ -8,32 +8,24 @@ namespace Labb_3_Anropa_Databas.Controllers;
 
 public class ApplicationController
 {
-    private AppView currentView;
+    private AppView? currentView;
     private ViewService? currentViewService;
 
     public void Run()
     {
-        LoadNewView(ApplicationView.Start);
+        ApplicationNewView(ApplicationView.Start);
     }
 
     private void ApplicationNewView(ApplicationView newView)
     {
         LoadNewView(newView);
     }
-    
+
     private void ApplicationDbCall(ApplicationDbRequest dbRequest)
     {
         using var dbContext = new SchoolDBContext();
         var result = dbRequest.Exectute(dbContext);
         dbRequest.OnDbResult.Invoke(result);
-    }
-
-    private void ApplicationViewCall(ApplicationViewData avd)
-    {
-        if (avd.ClearOnDraw)
-            currentView.Clear();
-
-        currentView.Draw(avd.ViewText);
     }
 
     private void ExitApplication()
@@ -44,16 +36,22 @@ public class ApplicationController
     private void LoadNewView(ApplicationView appView)
     {
         currentViewService?.Dispose();
+        currentView?.Dispose();
 
         currentView = AppView.GenerateAppView(appView);
+        currentView.Awake();
 
         currentViewService = ViewService.GenerateViewService(appView);
 
-        currentViewService.OnNewView += ApplicationNewView;
         currentViewService.OnStateDataUpdate += ApplicationDbCall;
-        currentViewService.OnViewDataUpdate += ApplicationViewCall;
-        currentViewService.OnExit += ExitApplication;
-        currentViewService.Start();
+        currentViewService.OnViewDataUpdate += ApplicationNewView;
+
+        currentViewService.ServeView(currentView);
+
+        if (currentViewService is StartViewService startService)
+            startService.OnExit += ExitApplication;
+
+        currentView.Start();
     }
         
     

@@ -3,5 +3,8 @@ namespace Labb_3_Anropa_Databas.Enums;
 public enum StatusCode
 {
     Success,
-    Failed
+    Failed,
+    ClassNotFound,
+    ForeignKeyViolation,
+    DatabaseError
 }

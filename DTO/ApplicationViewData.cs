@@ -1,9 +1,9 @@
 using System;
+using Labb_3_Anropa_Databas.Enums;
 
 namespace Labb_3_Anropa_Databas.DTO;
 
-public class ApplicationViewData
+public record ApplicationViewData
 {
-    public string ViewText { get; set; } = "";
-    public bool ClearOnDraw { get; set; }
+    public required StatusCode StatusCode { get; init; }    
 }

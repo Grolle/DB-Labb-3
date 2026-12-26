@@ -1,4 +1,3 @@
-@"
 # Byggmappar och kompilerade filer
 [Bb]in/
 [Oo]bj/
@@ -23,4 +22,6 @@ TestResults/
 # Känsliga inställningar och hemligheter
 appsettings.Development.json
 *.env
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+
+# Lokala planeringsanteckningar
+PLANERING_REFLEKTIONER.md

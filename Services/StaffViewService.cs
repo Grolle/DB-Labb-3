@@ -1,363 +1,233 @@
 using System.Text;
-using Labb_3_Anropa_Databas.Controllers;
 using Labb_3_Anropa_Databas.Data;
+using Labb_3_Anropa_Databas.DTO;
+using Labb_3_Anropa_Databas.DTO.Positions;
+using Labb_3_Anropa_Databas.DTO.Staff_Data;
 using Labb_3_Anropa_Databas.Enums;
 using Labb_3_Anropa_Databas.Models;
+using Labb_3_Anropa_Databas.View;
 
 namespace Labb_3_Anropa_Databas.Services;
 
-public class StaffViewService(InputHandler inputHandler) : ViewService(inputHandler)
+public class StaffViewService : ViewService
 {
-    private enum StaffViewState
+    private StaffView? staffView;
+    public override void ServeView(AppView view)
     {
-        Entry,
-        SelectCategory,
-        ShowAll,
-        CreateEmployee,
-        ConfirmAddEmployee
-    }
-    private StaffViewState internalState = StaffViewState.Entry;
-    private Staff newStaff = new();
-    private string entryPageInstructions = string.Join(Environment.NewLine,
-        "1. Pick staff from positions.",
-        "2. Show all staff.",
-        "3. Create new employee."
-    );
+        if (view is not StaffView) throw new ArgumentException("Not correct view!");
 
-    private string[] instructionPrompts = [
-        "Please type in ID of employee position you want to print.",
-    ];
-
-    private string[] creationPrompts =
-    [
-        "Please type in full name of employee.",
-        "Please type in ID of employee position.",
-    ];
-
-    private readonly List<int> categoryIDs = [];
-    private string? positions;
-    private int createStep = 0;
-
-    public override void Init()
-    {
-        internalState = StaffViewState.Entry;
-        ShowEntry();
-        WriteQuit();
-        inputHandler.ListenForInput();
+        staffView = view as StaffView;
+        staffView!.OnRequestAllStaffPositions += FetchAllCategories;
+        staffView.OnRequestFetchStaffByPositionID += FetchAllEmployeesOnPosition;
+        staffView.OnRequestSaveStaff += SaveStaffToDB;
+        staffView.OnRequestSortedStaff += FetchSortedStaff;
+        staffView.OnRequestValidatePositionID += ValidatePositionID;
+        staffView.OnRequestDepartments += FetchDepartments;
+        staffView.OnRequestStaffByDepartment += FetchStaffByDepartment;
+        staffView!.OnNewView += OnNewView;
     }
 
-    protected override void OnViewInput(string input)
-    {
-        string inputTL = input.Trim().ToLower();
-
-        if (inputTL == "q")
-        {
-            OnNewView?.Invoke(ApplicationView.Start);
-            return;
-        }
-
-        if (inputTL == "c")
-        {
-            if (internalState == StaffViewState.CreateEmployee ||
-                internalState == StaffViewState.ConfirmAddEmployee)
-                ResetAddStaff();
-
-            internalState = StaffViewState.Entry;
-            ShowEntry();
-            WriteQuit();
-            inputHandler.ListenForInput();
-            return;
-        }
-
-        switch (internalState)
-        {
-            case StaffViewState.Entry:
-                EntryInput(inputTL);
-                break;
-            case StaffViewState.SelectCategory:
-                SelectCategory(inputTL);
-                break;
-            case StaffViewState.CreateEmployee:
-                ShowCreateEmployee(input);
-                break;
-            case StaffViewState.ConfirmAddEmployee:
-                ConfirmCreateStaff(inputTL);
-                break;
-        }
-    }
-
-    #region Display
-    private void ShowAllStaff(string staff)
-    {
-        WriteText("Staff:", true);
-        WriteText(staff, false);
-        WriteCancel();
-        WriteQuit();
-        inputHandler.ListenForInput();
-    }
-    #endregion
-
-    #region Entry
-
-    private void ShowEntry()
-    {
-        WriteText(entryPageInstructions, true);
-    }
-
-    private void EntryInput(string input)
-    {
-        if (input == "1")
-        {
-            FetchAllCategories(OnAllCategories);
-            //Update view with db loading.
-        }
-        else if (input == "2")
-        {
-            FetchAllEmployees();
-        }
-        else if (input == "3")
-        {
-            internalState = StaffViewState.CreateEmployee;
-            WriteText(creationPrompts[0], true);
-            WriteCancel();
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-        else
-        {
-            ShowEntry();
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-    }
-
-    private void ShowCreateEmployee(string input)
-    {
-        switch (createStep)
-        {
-            case 0:
-                newStaff.FullName = input;
-                break;
-            case 1:
-                if (!int.TryParse(input, out int id))
-                {
-                    ShowInvalidPosition();
-                    return;
-                }
-
-                if (categoryIDs.Count == 0)
-                {
-                    FetchAllCategories(OnAllCategoriesCacheIds);
-                }
-
-                if (!categoryIDs.Contains(id))
-                {
-                    ShowInvalidPosition();
-                    return;
-                }
-
-                newStaff.PositionsId = id;
-                break;
-        }
-
-        createStep++;
-
-        if (createStep < creationPrompts.Length)
-        {
-            WriteText(creationPrompts[createStep], true);
-            WriteCancel();
-            WriteQuit();
-        }
-        else
-        {
-            internalState = StaffViewState.ConfirmAddEmployee;
-            ShowStaffConfirmation();
-        }
-
-        inputHandler.ListenForInput();
-    }
-
-    private void ShowInvalidPosition()
-    {
-        WriteText($"Invalid number! {creationPrompts[1]}", true);
-        WriteCancel();
-        WriteQuit();
-        inputHandler.ListenForInput();
-    }
-    #endregion
-
-    #region  User Choise
-    private void ShowCategories(string positions)
-    {
-        internalState = StaffViewState.SelectCategory;
-        WriteText(instructionPrompts[0], true);
-        WriteText(positions, false);
-        WriteCancel();
-        WriteQuit();
-        inputHandler.ListenForInput();
-    }
-
-    private void SelectCategory(string category)
-    {
-        if (int.TryParse(category, out int id))
-        {
-            if (categoryIDs.Contains(id))
-            {
-                //display db loading..
-                FetchAllEmployeesOnPosition(id);
-                return;
-            }
-        }
-        ShowCategories(positions!);
-    }
-
-    private void ConfirmCreateStaff(string input)
-    {
-        if (input == "y")
-        {
-            SaveStaffToDB();
-            ResetAddStaff();
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-        else if (input == "n")
-        {
-            ResetAddStaff();
-            internalState = StaffViewState.Entry;
-            ShowEntry();
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-        else
-        {
-            ShowStaffConfirmation();
-            inputHandler.ListenForInput();
-        }
-    }
-
-    private void ShowStaffConfirmation()
-    {
-        string summary = string.Join(Environment.NewLine,
-            $"Full Name: {newStaff.FullName}",
-            $"Position ID: {newStaff.PositionsId}",
-            "",
-            "Save Employee? (y/n)");
-
-        WriteText(summary, true);
-    }
-    #endregion
+    private void FetchAllCategories() => FetchAllCategories(OnAllCategories);
 
     #region DB Calls
-    private void FetchAllCategories(Action<ReadResult<Position>> receiver)
+    private void FetchAllCategories(Action<DbReadResult<Position>> receiver)
     {
-        WriteText("Loading positions...", true);
         var query = QueryBuilder.QueryAllPositions();
-        OnStateDataUpdate?.Invoke(new ReadRequest<Position>
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Position>
         {
-            OnDbResult = p => receiver((ReadResult<Position>)p),
+            OnDbResult = p => receiver((DbReadResult<Position>)p),
             QueryFunc = query,
         });
     }
     private void FetchAllEmployeesOnPosition(int positionID)
     {
-        WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryStaffOnPosition(positionID);
-        OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
         {
-            OnDbResult = s => OnStaff((ReadResult<Staff>)s),
+            OnDbResult = s => OnStaffOnPosition((DbReadResult<Staff>)s),
+            QueryFunc = query,
+        });
+    }
+
+    private void FetchDepartments()
+    {
+        var query = QueryBuilder.QueryAllDepartments();
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Department>
+        {
+            OnDbResult = d => OnDepartments((DbReadResult<Department>)d),
+            QueryFunc = query,
+        });
+    }
+
+    private void FetchStaffByDepartment(int departmentID)
+    {
+        var query = QueryBuilder.QueryStaffByDepartment(departmentID);
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
+        {
+            OnDbResult = s => OnStaffByDepartment((DbReadResult<Staff>)s),
             QueryFunc = query,
         });
     }
 
     private void FetchAllEmployees()
     {
-        WriteText("Loading employees...", true);
         var query = QueryBuilder.QueryAllStaff();
-        OnStateDataUpdate?.Invoke(new ReadRequest<Staff>
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
         {
-            OnDbResult = s => OnStaff((ReadResult<Staff>)s),
+            OnDbResult = s => OnStaff((DbReadResult<Staff>)s),
             QueryFunc = query,
         });
     }
-    private void SaveStaffToDB()
+    private void SaveStaffToDB(StaffSaveData staffData)
     {
-        OnStateDataUpdate?.Invoke(new WriteRequest<Staff>
+        Staff staff = new()
         {
-            OnDbResult = w => StaffAdded((WriteResult)w),
-            Data = newStaff,
+            PositionsId = staffData.PositionID,
+            FirstName = staffData.FirstName,
+            LastName = staffData.LastName,
+            StartDate = DateOnly.FromDateTime(DateTime.Now.Date),//we'll just assume that they get hired on the spot because my menu currently does not support adding date.
+        };
+        OnStateDataUpdate?.Invoke(new DbWriteRequest<Staff>
+        {
+            OnDbResult = s => StaffAdded((DbWriteResult)s),
+            Data = staff,
             InteractionType = DBInteractionType.Create,
+        });
+    }
+
+    private void FetchSortedStaff(EntitySorting sorting)
+    {
+        var sort = EntitySortingHelper.EvaluateSorting(sorting);
+        var query = QueryBuilder.QueryAllStaffOrdered(sort.Item1, !sort.Item2);
+
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Staff>
+        {
+            OnDbResult = s => OnStaff((DbReadResult<Staff>)s),
+            QueryFunc = query
+        });
+    }
+    
+    private void ValidatePositionID(int positionID)
+    {
+        var query = QueryBuilder.QueryPositionOnID(positionID);
+        OnStateDataUpdate?.Invoke(new DbReadRequest<Position>
+        {
+            OnDbResult = p => PositionOnIdResult((DbReadResult<Position>) p),
+            QueryFunc = query,
         });
     }
     #endregion
 
     #region DB Returns
-    private void OnAllCategories(ReadResult<Position> positionsResult)
+    private void OnAllCategories(DbReadResult<Position> positionsResult)
     {
+        List<PositionData> positions = [];
         if (positionsResult.StatusCode == StatusCode.Success)
         {
-            categoryIDs.Clear();
-            var sb = new StringBuilder();
             foreach (var p in positionsResult.ResultList)
             {
-                categoryIDs.Add(p.Id);
-                sb.AppendLine($"Id {p.Id}, Position {p.Position1}");
+                PositionData data = new()
+                {
+                    ID = p.Id,
+                    Name = p.Position1
+                };
+                positions.Add(data);
             }
-            positions = sb.ToString();
-            ShowCategories(positions);
         }
-        else
+        PositionViewData viewData = new()
         {
-            internalState = StaffViewState.Entry;
-            ShowEntry();
-            WriteText("Could not fetch positions due to error", false);
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-    }
-    private void OnAllCategoriesCacheIds(ReadResult<Position> positionsResult)
-    {
-        if (positionsResult.StatusCode == StatusCode.Success)
-        {
-            categoryIDs.Clear();
-            foreach (var p in positionsResult.ResultList)
-                categoryIDs.Add(p.Id);
-        }
-    }
-    private void OnStaff(ReadResult<Staff> staffresult)
-    {
-        if (staffresult.StatusCode == StatusCode.Success)
-        {
-            var sb = new StringBuilder();
-            foreach (var s in staffresult.ResultList)
-            {
-                sb.AppendLine($"Name {s.FullName}, position ID {s.PositionsId}");
-            }
-            string staff = sb.ToString();
-            ShowAllStaff(staff);
-        }
-        else
-        {
-            internalState = StaffViewState.Entry;
-            ShowEntry();
-            WriteText("Could not fetch employees due to error.", false);
-            WriteQuit();
-            inputHandler.ListenForInput();
-        }
-    }
-    private void StaffAdded(WriteResult writeResult)
-    {
-        internalState = StaffViewState.Entry;
+            StatusCode = positionsResult.StatusCode,
+            PositionsList = positions
+        };
 
-        if (writeResult.AffectedRows > 0)
-            WriteText("Staff saved!\n\n" + entryPageInstructions, true);
-        else
-            WriteText("Staff could not be saved! \n\n" + entryPageInstructions, true);
+        staffView!.SetAllPositions(viewData);
     }
+    private void PositionOnIdResult(DbReadResult<Position> positionsResult)
+    {
+        staffView!.PositionIdIsValid(positionsResult.StatusCode);
+    }
+    private void OnStaff(DbReadResult<Staff> staffresult)
+    {
+        StaffViewData viewData = new()
+        {
+            StatusCode = staffresult.StatusCode,
+            StaffList = BuildStaffList(staffresult)
+        };
+
+        staffView!.SetAllStaffSorted(viewData);
+    }
+
+    private void OnStaffOnPosition(DbReadResult<Staff> staffResult)
+    {
+        StaffViewData viewData = new()
+        {
+            StatusCode = staffResult.StatusCode,
+            StaffList = BuildStaffList(staffResult)
+        };
+
+        staffView!.SetStaffOnPosition(viewData);
+    }
+    private void StaffAdded(DbWriteResult writeResult)
+    {
+        staffView!.StaffSaved(writeResult.StatusCode);
+    }
+
+    private void OnDepartments(DbReadResult<Department> departmentsResult)
+    {
+        List<DepartmentData> departments = [];
+        if (departmentsResult.StatusCode == StatusCode.Success)
+        {
+            foreach (var d in departmentsResult.ResultList)
+            {
+                departments.Add(new DepartmentData
+                {
+                    DepartmentID = d.Id,
+                    Name = d.Name,
+                    EmployeeCount = d.Positions.Sum(p => p.Staff.Count),
+                });
+            }
+        }
+
+        DepartmentViewData viewData = new()
+        {
+            StatusCode = departmentsResult.StatusCode,
+            DepartmentList = departments,
+        };
+
+        staffView!.SetAllDepartments(viewData);
+    }
+
+    private void OnStaffByDepartment(DbReadResult<Staff> staffResult)
+    {
+        StaffViewData viewData = new()
+        {
+            StatusCode = staffResult.StatusCode,
+            StaffList = BuildStaffList(staffResult),
+        };
+
+        staffView!.SetStaffByDepartment(viewData);
+    }
+
+    private static List<StaffData> BuildStaffList(DbReadResult<Staff> staffResult)
+    {
+        List<StaffData> staffData = [];
+        if (staffResult.StatusCode == StatusCode.Success)
+        {
+            foreach (var s in staffResult.ResultList)
+            {
+                staffData.Add(new StaffData
+                {
+                    FirstName = s.FirstName,
+                    LastName = s.LastName,
+                    Position = s.Positions.Position1,
+                    PositionID = s.PositionsId,
+                });
+            }
+        }
+        return staffData;
+    }
+
+
     #endregion
 
-    private void ResetAddStaff()
-    {
-        createStep = 0;
-        newStaff = new();
-    }
 }

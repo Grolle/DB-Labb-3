@@ -9,7 +9,11 @@ public partial class Staff
 
     public int PositionsId { get; set; }
 
-    public string FullName { get; set; } = null!;
+    public string FirstName { get; set; } = null!;
+
+    public string LastName { get; set; } = null!;
+
+    public DateOnly StartDate { get; set; }
 
     public virtual ICollection<Class> Classes { get; set; } = new List<Class>();
 
